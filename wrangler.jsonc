@@ -18,22 +18,18 @@
 		{
 			"binding": "DB",
 			"database_name": "salonex",
-			"database_id": "REPLACE_WITH_MAIN_DATABASE_ID",
+			"database_id": "081b0418-4089-4926-93a5-15fc12fce074",
 			"migrations_dir": "migrations"
 		},
 		{
 			"binding": "SEARCH_DB",
 			"database_name": "salonex-search",
-			"database_id": "REPLACE_WITH_SEARCH_DATABASE_ID",
+			"database_id": "69e624f6-0deb-4140-9c4d-efd6899ee478",
 			"migrations_dir": "search"
-		},
-		{
-			"binding": "salonex",
-			"database_name": "salonex",
-			"database_id": "081b0418-4089-4926-93a5-15fc12fce074"
 		}
 	],
-	// If R2 cannot be enabled, delete this block and add a KV namespace bound as MEDIA_KV.
+	// Photos are stored in R2. Enable R2 in the Cloudflare dashboard, then run:
+	//   npx wrangler r2 bucket create salonex-media
 	"r2_buckets": [
 		{
 			"binding": "MEDIA",
