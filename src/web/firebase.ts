@@ -60,7 +60,11 @@ export function authMessage(e: unknown): string {
     'auth/email-already-in-use': 'An account with that email already exists. Try signing in.',
     'auth/weak-password': 'Choose a password with at least 8 characters.', 'auth/too-many-requests': 'Too many attempts. Please wait a few minutes.',
     'auth/popup-closed-by-user': 'The Google window was closed before finishing.', 'auth/network-request-failed': 'You seem to be offline.',
+    'auth/unauthorized-domain': 'This website address is not approved for sign-in yet. The site owner needs to add it in Firebase under Authorized domains.',
+    'auth/operation-not-allowed': 'This sign-in method is not switched on yet in Firebase.',
     'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups and try again.',
   };
-  return map[code] ?? (e instanceof Error && !code ? e.message : 'Something went wrong. Please try again.');
+  if (map[code]) return map[code];
+  if (e instanceof Error && !code) return e.message;
+  return `Something went wrong (${code || 'unknown'}). Please try again.`;
 }
