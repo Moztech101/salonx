@@ -25,6 +25,11 @@ export interface Env {
   MEDIA_KV?: KVLike;   // fallback if R2 cannot be enabled
   ASSETS?: { fetch(request: Request): Promise<Response> };
   FIREBASE_PROJECT_ID: string;
+  // Public browser settings. These are designed to be public; each key is locked to our domain in its own dashboard.
+  FIREBASE_API_KEY?: string;
+  FIREBASE_AUTH_DOMAIN?: string;
+  TURNSTILE_SITE_KEY?: string;
+  SATELLITE_API_KEY?: string;
   TURNSTILE_SECRET: string;
   RATE_SALT: string;
 }

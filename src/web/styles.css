@@ -122,3 +122,29 @@ main:focus { outline: none; }
 @media (min-width: 860px) { .listing-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .detail-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
 .search { min-width: 0; } .search input { width: 100%; } .search button { flex: none; }
 .logo { flex: none; }
+
+/* Header navigation, forms and dialogs */
+.header-nav { display: flex; align-items: center; gap: 14px; margin-left: auto; font-size: .95rem; white-space: nowrap; }
+.header-nav .who { color: var(--muted); max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+.header-row .search.compact { margin-left: 0; }
+@media (max-width: 640px) { .header-nav > a { display: none; } .header-row { gap: 10px; } }
+.btn-small { padding: 7px 14px; font-size: .9rem; } .btn-block { display: block; width: 100%; text-align: center; margin: .75rem 0; }
+.link { background: none; border: 0; padding: 0; font: inherit; color: var(--sea); text-decoration: underline; cursor: pointer; }
+.narrow { max-width: 680px; }
+.form { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.form label, .dialog label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; }
+.form input, .form select, .form textarea, .dialog input, .dialog select, .dialog textarea {
+  font: inherit; font-weight: 400; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+.form .two { display: grid; gap: 1rem; } @media (min-width: 600px) { .form .two { grid-template-columns: 1fr 1fr; } }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin: 0; } legend { font-weight: 600; padding: 0 6px; }
+.previews { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; } .preview img { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; }
+.error { color: var(--bad-ink); background: var(--bad-bg); padding: 8px 12px; border-radius: 10px; margin: 0; font-weight: 500; }
+.notice { background: var(--ok-bg); color: var(--ok-ink); padding: 8px 12px; border-radius: 10px; }
+.code { font: 700 1.8rem/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; padding: 12px 0; user-select: all; }
+.note { font-style: italic; }
+.dialog { border: 0; border-radius: 18px; padding: 0; width: min(440px, calc(100vw - 24px)); background: var(--bg); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.dialog::backdrop { background: rgba(30,20,12,.55); }
+.dialog-body { padding: 24px; display: grid; gap: .5rem; } .dialog-body h2 { margin-top: 0; }
+.dialog form { display: grid; gap: .9rem; }
+.divider { text-align: center; color: var(--muted); font-size: .85rem; margin: .25rem 0; }
+.turnstile { min-height: 0; }

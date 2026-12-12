@@ -115,3 +115,18 @@ This exports the main database only and blocks other requests while it runs. The
 ## Before launch
 
 Check the area names in `seed/seed.sql` against an official list, publish a privacy notice, check the status of Sierra Leone's data protection bill, and restore a backup into a spare database to prove it works.
+
+
+## Keys and settings (what is secret and what is not)
+
+| Value | Secret? | Where it lives |
+| --- | --- | --- |
+| `TURNSTILE_SECRET` | **Secret** | `npx wrangler secret put TURNSTILE_SECRET` (never in a file or chat) |
+| `RATE_SALT` | **Secret** | `npx wrangler secret put RATE_SALT` |
+| Your Cloudflare and GitHub logins | **Secret** | Only you; never share them |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN` | Public by design | `wrangler.jsonc` `vars`. In the Google Cloud console, restrict the API key to your website address |
+| `TURNSTILE_SITE_KEY` | Public | `wrangler.jsonc` `vars` |
+| `SATELLITE_API_KEY` (Esri) | Public, but restrict it | `wrangler.jsonc` `vars`; restrict it to your website address in the Esri dashboard |
+
+In Firebase, turn on the Google and Email/Password sign-in methods, and add your `workers.dev` address under Authentication, Settings, Authorized domains.
+Until the Firebase values are filled in, the sign-in box says sign-in is not switched on. Everything else keeps working.

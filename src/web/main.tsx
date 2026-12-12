@@ -7,6 +7,10 @@ import { Home } from './pages/Home';
 import { ListingPage } from './pages/Listing';
 import { NotFound } from './pages/NotFound';
 import { Search } from './pages/Search';
+import { Suggest } from './pages/Suggest';
+import { Track } from './pages/Track';
+import { SessionProvider } from './session';
+import { SignInDialog } from './components/SignInDialog';
 import { matchRoute } from './router';
 
 function App() {
@@ -22,9 +26,11 @@ function App() {
     case 'home': page = <Home />; break;
     case 'search': page = <Search search={search} />; break;
     case 'listing': page = <ListingPage key={route.slug} slug={route.slug} />; break;
+    case 'suggest': page = <Suggest />; break;
+    case 'track': page = <Track key={route.code ?? ''} code={route.code} />; break;
     default: page = <NotFound />;
   }
-  return <Layout showSearch={route.name !== 'home' && route.name !== 'search'}>{page}</Layout>;
+  return <Layout showSearch={['listing', 'notfound'].includes(route.name)}>{page}</Layout>;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><SessionProvider><App /><SignInDialog /></SessionProvider></StrictMode>);

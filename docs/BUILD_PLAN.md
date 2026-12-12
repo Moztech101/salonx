@@ -19,19 +19,20 @@ Each milestone is one pull request, or a short chain of them if it grows too lar
 - [ ] CPU time per request checked in the dashboard (target: under 10 ms)
 
 ### M2: Public discovery (Journey A)
-- [ ] Frontend build: React and TypeScript, bundled with esbuild into `public/`
-- [ ] Home: collage hero, search, category tiles, new listings, update cards
-- [ ] Search and browse by category and area
-- [ ] Listing: photos, call, WhatsApp, directions, hours, open state, report
-- [ ] Lazy-loaded map (MapLibre, OpenFreeMap tiles) that expands to full screen
-- [ ] Works on a small phone and a slow connection; keyboard and screen-reader labels
-- [ ] Launch-category setting hides the other three categories from the home page
+- [x] Frontend build: React and TypeScript, bundled with esbuild into `public/`
+- [x] Home: collage hero, search, category tiles, new listings, update cards
+- [x] Search and browse by category and area
+- [x] Listing: photos, call, WhatsApp, directions, hours, open state
+- [x] Lazy-loaded map (MapLibre, OpenFreeMap tiles) that expands to full screen
+- [x] Works on a small phone and a slow connection; keyboard and screen-reader labels
+- [x] Launch-category setting hides the other three categories from the home page
 
 ### M3: Sign-in, contribution and moderation (Journey C)
-- [ ] Firebase sign-in (Google, email) and the Follow/Save sign-in prompt
-- [ ] Suggest form with duplicate check, photo resize on the phone, tracking code
-- [ ] Status page for a tracking code
-- [ ] Moderator queue: approve, reject, ask for more information, merge duplicates, fix map pins
+- [x] Firebase sign-in (Google, email). Follow/Save prompt comes with M4 (the Follow and Save buttons)
+- [x] Suggest form with duplicate check, photo resize on the phone, tracking code
+- [x] Report form (needs the Turnstile site key)
+- [x] Status page for a tracking code
+- [ ] (M3b) Moderator queue: approve, reject, ask for more information, merge duplicates, fix map pins
 - [ ] Photos reviewed with their thumbnails before approval
 
 ### M4: Accounts and engagement (Journey B)

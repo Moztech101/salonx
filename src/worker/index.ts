@@ -10,6 +10,7 @@ import * as pub from './routes/public';
 
 const routes: [string, string, Handler][] = [
   ['GET', '/api/home', pub.home],
+  ['GET', '/api/config', pub.config],
   ['GET', '/api/reference', pub.reference],
   ['GET', '/api/businesses', pub.browse],
   ['GET', '/api/businesses/:slug', pub.listing],
