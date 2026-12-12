@@ -43,8 +43,8 @@
 	},
 	"vars": {
 		// Public values only. Secrets (TURNSTILE_SECRET, RATE_SALT) are set with "wrangler secret put".
-		"FIREBASE_PROJECT_ID": "your-firebase-project-id",
-		"FIREBASE_API_KEY": "your-firebase-web-api-key",
+		"FIREBASE_PROJECT_ID": "salonx-12ae6",
+		"FIREBASE_API_KEY": "AIzaSyB15F0KsshdF-HwMrTw_3IiiQNZrcfL12c",
 		"FIREBASE_AUTH_DOMAIN": "",
 		"TURNSTILE_SITE_KEY": "your-turnstile-site-key",
 		"SATELLITE_API_KEY": "your-esri-api-key"
