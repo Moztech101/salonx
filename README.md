@@ -8,7 +8,7 @@ A discovery platform for businesses and places in Sierra Leone, built to fit Clo
 | --- | --- |
 | Database schema (29 tables, plus search) | Written and tested |
 | API (37 routes) and share-link page | Written; main user journeys tested |
-| React screens | **Not built.** `public/index.html` is a placeholder |
+| React screens | Home, search and listing pages built (milestone M2). Sign-in, suggest, saved and owner screens come later |
 | Run on Wrangler, D1 and Cloudflare | **Not yet done.** Tests use Node's built-in SQLite as a stand-in |
 | 10 ms processor limit | **Not yet measured** |
 
@@ -25,8 +25,18 @@ npm test
 npm run typecheck
 npm run db:local                 # creates the tables and starting data
 npm run db:demo                  # two fictional listings; run once
-npm run dev                      # then open http://localhost:8787
+npm run dev                      # builds the screens, then open http://localhost:8787
 ```
+
+`npm install` also updates `package-lock.json`; commit that change. While editing screens, run `npm run build:watch` in a second terminal so the page rebuilds when you save.
+
+If you set up the database before M2, hide the three categories that are not in the first release:
+
+```bash
+npx wrangler d1 execute salonex --local --command "UPDATE categories SET is_active = 0 WHERE id IN ('agriculture-produce','events-experiences','professional-services')"
+```
+
+**Home page photos:** put six licensed photos of Sierra Leone at `public/collage/1.jpg` to `6.jpg` (about 800 px wide, under 150 KB each). Until then the home page shows soft colour blocks.
 
 Try `http://localhost:8787/api/search?q=demo`. If you later change the database IDs in `wrangler.jsonc`, run `db:local` again.
 
@@ -70,7 +80,8 @@ search/        search database (separate, because D1 cannot export full-text tab
 seed/          categories and areas; demo.sql is fictional
 src/shared/    rules used by app and server (phone, names, duplicates, hours)
 src/worker/    index.ts (routes), routes/ (features), lib/ (helpers)
-src/web/       pendingIntent.ts, for Follow/Save before sign-in
+src/web/       React app: pages/, components/, router, api; pendingIntent.ts for Follow/Save before sign-in
+scripts/       build.mjs bundles src/web into public/assets (not committed)
 test/          domain rules, database rules, user journeys
 public/        static files
 ```
