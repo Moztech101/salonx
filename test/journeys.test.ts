@@ -174,3 +174,12 @@ test('every request stays within the D1 free-plan limit of 50 queries', () => {
   assert.ok(maxQueries <= 50, `highest was ${maxQueries}`);
   console.log(`highest queries in one request: ${maxQueries}`);
 });
+
+test('public config exposes only public values and hides placeholders', async () => {
+  const r = await call('GET', '/api/config');
+  assert.equal(r.status, 200);
+  assert.deepEqual(Object.keys(r.data).sort(), ['firebase', 'satelliteKey', 'turnstileSiteKey']);
+  assert.equal(r.data.firebase, null); // no web API key configured in tests
+  const text = JSON.stringify(r.data);
+  assert.ok(!text.includes('secret') && !text.includes('salt'));
+});

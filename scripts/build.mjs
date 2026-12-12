@@ -4,6 +4,8 @@ import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 
 const watch = process.argv.includes('--watch');
 const hasMap = existsSync('node_modules/maplibre-gl/package.json');
+const hasFirebase = existsSync('node_modules/firebase/package.json');
+if (!hasFirebase) console.warn('firebase is not installed: sign-in is left out of this build. Run "npm install".');
 if (!hasMap) console.warn('maplibre-gl is not installed: maps are left out of this build. Run "npm install".');
 
 rmSync('public/assets', { recursive: true, force: true });
@@ -19,7 +21,7 @@ const ctx = await context({
   jsx: 'automatic',
   minify: !watch,
   sourcemap: watch,
-  external: hasMap ? [] : ['maplibre-gl'],
+  external: [...(hasMap ? [] : ['maplibre-gl']), ...(hasFirebase ? [] : ['firebase/app', 'firebase/auth'])],
   chunkNames: 'chunk-[hash]',
   legalComments: 'linked',
   define: { 'process.env.NODE_ENV': JSON.stringify(watch ? 'development' : 'production') },

@@ -48,3 +48,9 @@ test('prices and photo addresses', () => {
   assert.equal(mediaUrl('med_1', true), '/media/med_1/thumb');
   assert.equal(mediaUrl('a/b'), '/media/a%2Fb');
 });
+
+test('suggest and track routes', () => {
+  assert.deepEqual(matchRoute('/suggest'), { name: 'suggest' });
+  assert.deepEqual(matchRoute('/track'), { name: 'track', code: null });
+  assert.deepEqual(matchRoute('/track/AB12-CD34'), { name: 'track', code: 'AB12-CD34' });
+});

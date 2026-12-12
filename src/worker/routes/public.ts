@@ -132,3 +132,14 @@ export const event: Handler = async (c) => {
   ).bind(new Date(c.now * 1000).toISOString().slice(0, 10), businessId).run();
   return json({ ok: true });
 };
+
+/** Settings the browser needs. Only public values are listed here; secrets never appear. */
+export const config: Handler = async ({ env }) => {
+  const clean = (v: string | undefined) => (v && !v.startsWith('your-') ? v : null);
+  const projectId = clean(env.FIREBASE_PROJECT_ID), apiKey = clean(env.FIREBASE_API_KEY);
+  return json({
+    firebase: projectId && apiKey ? { apiKey, authDomain: clean(env.FIREBASE_AUTH_DOMAIN) ?? `${projectId}.firebaseapp.com`, projectId } : null,
+    turnstileSiteKey: clean(env.TURNSTILE_SITE_KEY),
+    satelliteKey: clean(env.SATELLITE_API_KEY),
+  }, 200, { 'cache-control': 'public, max-age=300' });
+};
