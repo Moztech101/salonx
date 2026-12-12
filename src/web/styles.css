@@ -163,3 +163,6 @@ fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding:
 .checks { display: grid; gap: 8px; } .check { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; }
 .check input { width: auto !important; margin-top: 4px; }
 .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.map-toggle-right { left: auto; right: 10px; bottom: 34px; }
+.map-frame.expanded .map-toggle-right { top: 12px; bottom: auto; right: 12px; }
+.map-frame.expanded .map-toggle:not(.map-toggle-right) { top: 12px; }

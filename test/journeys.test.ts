@@ -183,3 +183,24 @@ test('public config exposes only public values and hides placeholders', async ()
   const text = JSON.stringify(r.data);
   assert.ok(!text.includes('secret') && !text.includes('salt'));
 });
+
+test('demo listings load, can be searched and browsed, and can be removed cleanly', async () => {
+  const { readFileSync } = await import('node:fs');
+  const run = (db: any, file: string) => db.raw.exec(readFileSync(file, 'utf8'));
+  const count = (db: any, sql: string): number => Number((db.raw.prepare(sql).get() as { c: number }).c);
+  run(t.DB, 'seed/demo.sql'); run(t.SEARCH_DB, 'seed/demo_search.sql');
+  const found = await call('GET', '/api/search?q=bakery');
+  assert.ok(found.data.items.some((i: any) => i.name === 'Sweet Mama Bakery (Demo)'));
+  const area = await call('GET', '/api/businesses?category=places-getaways&area=town-freetown');
+  assert.ok(area.data.items.length >= 2);
+  const one = await call('GET', '/api/businesses/demo-sweet-mama-bakery');
+  assert.equal(one.status, 200);
+  assert.ok(one.data.hours.length > 0 && one.data.items.length > 0 && one.data.locations[0].directionsUrl);
+  assert.equal(count(t.DB, "SELECT count(*) c FROM businesses WHERE id LIKE 'biz_demo%'"), 16);
+  run(t.DB, 'seed/demo_remove.sql'); run(t.SEARCH_DB, 'seed/demo_remove_search.sql');
+  for (const sql of ["SELECT count(*) c FROM businesses WHERE id LIKE 'biz_demo%'", "SELECT count(*) c FROM business_items WHERE business_id LIKE 'biz_demo%'", "SELECT count(*) c FROM opening_hours WHERE location_id LIKE 'loc_demo%'"]) {
+    assert.equal(count(t.DB, sql), 0, sql);
+  }
+  assert.equal(count(t.SEARCH_DB, "SELECT count(*) c FROM search_docs WHERE business_id LIKE 'biz_demo%'"), 0);
+  assert.equal((await call('GET', '/api/search?q=bakery')).data.items.length, 0);
+});
