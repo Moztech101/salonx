@@ -130,3 +130,18 @@ Check the area names in `seed/seed.sql` against an official list, publish a priv
 
 In Firebase, turn on the Google and Email/Password sign-in methods, and add your `workers.dev` address under Authentication, Settings, Authorized domains.
 Until the Firebase values are filled in, the sign-in box says sign-in is not switched on. Everything else keeps working.
+
+## Making yourself the first moderator
+
+Moderator rights are given only in the database, never from the website, so nobody can grant them to themselves.
+
+1. Sign in to your deployed site once, so your account exists.
+2. Run this with your own email (the one you signed in with):
+
+```bash
+npx wrangler d1 execute salonex --remote --command "UPDATE users SET role='admin' WHERE email='you@example.com'"
+```
+
+3. Refresh the site. A **Moderate** link appears in the header and opens the review screen.
+
+Use `role='moderator'` for helpers who should review but not do admin tasks. Give this to as few people as possible, because moderators can see submitted phone numbers and photos.

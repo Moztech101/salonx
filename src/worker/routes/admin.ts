@@ -10,12 +10,13 @@ export const queue: Handler = async (c) => {
   requireStaff(c);
   const db = c.env.DB;
   const [submissions, claims, reports] = await db.batch([
-    db.prepare(`SELECT s.*, (SELECT json_group_array(media_id) FROM submission_media WHERE submission_id = s.id) AS media
+    db.prepare(`SELECT s.*, (SELECT name FROM businesses WHERE id = s.business_id) AS business_name,
+      (SELECT json_group_array(media_id) FROM submission_media WHERE submission_id = s.id) AS media
       FROM submissions s WHERE s.status IN ('pending','needs_info') ORDER BY s.created_at LIMIT 50`),
     db.prepare(`SELECT c.*, b.name AS business_name, u.display_name, u.email,
       (SELECT json_group_array(media_id) FROM claim_evidence WHERE claim_id = c.id) AS evidence FROM claims c JOIN businesses b ON b.id = c.business_id
       JOIN users u ON u.id = c.claimant_id WHERE c.status IN ('pending','needs_info') ORDER BY c.created_at LIMIT 50`),
-    db.prepare(`SELECT r.*, b.name AS business_name FROM reports r JOIN businesses b ON b.id = r.business_id
+    db.prepare(`SELECT r.*, b.name AS business_name, b.slug AS business_slug, b.listing_status FROM reports r JOIN businesses b ON b.id = r.business_id
       WHERE r.status = 'open' ORDER BY r.created_at LIMIT 50`),
   ]);
   return json({ submissions: submissions!.results, claims: claims!.results, reports: reports!.results });
