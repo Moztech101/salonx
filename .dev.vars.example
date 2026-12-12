@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local work. Never commit .dev.vars.
+# This Turnstile value is Cloudflare's public "always passes" TEST secret.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+RATE_SALT=change-me-to-a-long-random-string

@@ -1,0 +1,35 @@
+-- Reference data. Category names are the blueprint's initial families (section 3.2), subject to review.
+-- Check area names against an official list before launch; add towns and neighbourhoods as needed.
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('food-dining', 'Food & Dining', 1);
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('places-getaways', 'Places & Getaways', 2);
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('fashion-beauty', 'Fashion & Beauty', 3);
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('shops-products', 'Shops & Products', 4);
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('agriculture-produce', 'Agriculture & Produce', 5);
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('events-experiences', 'Events & Experiences', 6);
+INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('professional-services', 'Business & Professional Services', 7);
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('eastern', NULL, 'region', 'Eastern');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('kailahun', 'eastern', 'district', 'Kailahun');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('kenema', 'eastern', 'district', 'Kenema');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('kono', 'eastern', 'district', 'Kono');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('northern', NULL, 'region', 'Northern');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('bombali', 'northern', 'district', 'Bombali');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('falaba', 'northern', 'district', 'Falaba');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('koinadugu', 'northern', 'district', 'Koinadugu');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('tonkolili', 'northern', 'district', 'Tonkolili');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('north-west', NULL, 'region', 'North West');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('kambia', 'north-west', 'district', 'Kambia');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('karene', 'north-west', 'district', 'Karene');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('port-loko', 'north-west', 'district', 'Port Loko');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('southern', NULL, 'region', 'Southern');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('bo', 'southern', 'district', 'Bo');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('bonthe', 'southern', 'district', 'Bonthe');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('moyamba', 'southern', 'district', 'Moyamba');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('pujehun', 'southern', 'district', 'Pujehun');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('western-area', NULL, 'region', 'Western Area');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('western-area-urban', 'western-area', 'district', 'Western Area Urban');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('western-area-rural', 'western-area', 'district', 'Western Area Rural');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('town-freetown', 'western-area-urban', 'town', 'Freetown');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('town-bo', 'bo', 'town', 'Bo City');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('town-kenema', 'kenema', 'town', 'Kenema City');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('town-makeni', 'bombali', 'town', 'Makeni');
+INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('town-koidu', 'kono', 'town', 'Koidu');

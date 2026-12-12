@@ -1,0 +1,106 @@
+# SaloneX (starter codebase, v0.1)
+
+A discovery platform for businesses and places in Sierra Leone, built to fit Cloudflare's free plan.
+
+## What is and is not here
+
+| Part | State |
+| --- | --- |
+| Database schema (29 tables, plus search) | Written and tested |
+| API (37 routes) and share-link page | Written; main user journeys tested |
+| React screens | **Not built.** `public/index.html` is a placeholder |
+| Run on Wrangler, D1 and Cloudflare | **Not yet done.** Tests use Node's built-in SQLite as a stand-in |
+| 10 ms processor limit | **Not yet measured** |
+
+Your first job is milestone M1: run it with Wrangler, then on Cloudflare.
+
+## Run it on your computer
+
+You need a current Node 22 release (tested on 22.23.5).
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # on Windows, copy the file by hand
+npm test
+npm run typecheck
+npm run db:local                 # creates the tables and starting data
+npm run db:demo                  # two fictional listings; run once
+npm run dev                      # then open http://localhost:8787
+```
+
+Try `http://localhost:8787/api/search?q=demo`. If you later change the database IDs in `wrangler.jsonc`, run `db:local` again.
+
+## Put it on Cloudflare
+
+```bash
+npx wrangler login
+npx wrangler d1 create salonex
+npx wrangler d1 create salonex-search
+npx wrangler r2 bucket create salonex-media
+```
+
+1. Paste the two database IDs into `wrangler.jsonc`.
+2. If you cannot enable R2, delete the `r2_buckets` block, create a KV namespace and bind it as `MEDIA_KV`.
+3. In Firebase, switch on Google and Email/Password sign-in. Put the project ID in `wrangler.jsonc` and add your site address to the authorised domains.
+4. In Cloudflare, create a Turnstile widget and keep its secret key.
+5. Save the secrets and release:
+
+```bash
+npx wrangler secret put TURNSTILE_SECRET
+npx wrangler secret put RATE_SALT        # any long random text
+npm run db:remote
+npm run deploy                           # type check, tests, then deploy
+```
+
+The demo listings are for your computer only. Do not load them online.
+
+### First administrator
+
+There is no sign-in screen yet. Once you have built it and signed in once:
+
+```bash
+npx wrangler d1 execute salonex --remote --command "UPDATE users SET role='admin' WHERE email='you@example.com'"
+```
+
+## Layout
+
+```
+migrations/    main database, applied in number order
+search/        search database (separate, because D1 cannot export full-text tables)
+seed/          categories and areas; demo.sql is fictional
+src/shared/    rules used by app and server (phone, names, duplicates, hours)
+src/worker/    index.ts (routes), routes/ (features), lib/ (helpers)
+src/web/       pendingIntent.ts, for Follow/Save before sign-in
+test/          domain rules, database rules, user journeys
+public/        static files
+```
+
+## Reading order, to understand the code
+
+1. `src/worker/index.ts`: every route in one list.
+2. `migrations/0002_listings_media.sql` and `0003_workflows.sql`: the rules the database enforces.
+3. `test/journeys.test.ts`: the PRD's five journeys, step by step.
+4. `src/shared/duplicates.ts`: a small, complete piece of business logic.
+
+## Backups
+
+```bash
+npm run backup
+```
+
+This exports the main database only and blocks other requests while it runs. The file contains personal data. Search is rebuilt by a moderator calling `POST /api/admin/reindex`, repeating with `?after=<next>` until `next` is empty. Photo files are not backed up.
+
+## Known gaps
+
+- No merge tool for duplicates (FR-027), no recommendations (FR-050), no video.
+- No route to edit menus or products (FR-015), or a listing's area or map pin.
+- Managers cannot edit or remove their own posts and photos.
+- Approving a correction changes only description, landmark, phone and WhatsApp.
+- No reply path for "needs more information"; reporters are not told the outcome.
+- No map of all businesses, no profile photos, no separate public photo bucket.
+- Deleting an account does not delete that person's uploaded photos.
+- No security headers yet, and no independent security review.
+
+## Before launch
+
+Check the area names in `seed/seed.sql` against an official list, publish a privacy notice, check the status of Sierra Leone's data protection bill, and restore a backup into a spare database to prove it works.
