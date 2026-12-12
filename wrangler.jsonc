@@ -28,8 +28,14 @@
 			"migrations_dir": "search"
 		}
 	],
-	// Photo storage is switched off for now. To add it later, create an R2 bucket (binding MEDIA)
-	// or a KV namespace (binding MEDIA_KV). Photo uploads return an error until one exists.
+	// Photos are stored in R2. Enable R2 in the Cloudflare dashboard, then run:
+	//   npx wrangler r2 bucket create salonex-media
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "salonex-media"
+		}
+	],
 	"triggers": {
 		"crons": [
 			"15 2 * * *"
