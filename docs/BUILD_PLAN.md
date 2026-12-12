@@ -32,8 +32,9 @@ Each milestone is one pull request, or a short chain of them if it grows too lar
 - [x] Suggest form with duplicate check, photo resize on the phone, tracking code
 - [x] Report form (needs the Turnstile site key)
 - [x] Status page for a tracking code
-- [ ] (M3b) Moderator queue: approve, reject, ask for more information, merge duplicates, fix map pins
-- [ ] Photos reviewed with their thumbnails before approval
+- [x] Moderator screen: approve, reject, ask for more information, mark as already listed, handle reports, hide a listing, photo or post
+- [ ] Still to do: merge a duplicate into the existing listing, and fix a wrong map pin
+- [x] Photos reviewed with their thumbnails before approval
 
 ### M4: Accounts and engagement (Journey B)
 - [ ] Saved and followed lists, notifications, settings, interests

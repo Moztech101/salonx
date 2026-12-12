@@ -51,6 +51,7 @@ test('prices and photo addresses', () => {
 
 test('suggest and track routes', () => {
   assert.deepEqual(matchRoute('/suggest'), { name: 'suggest' });
+  assert.deepEqual(matchRoute('/admin'), { name: 'admin' });
   assert.deepEqual(matchRoute('/track'), { name: 'track', code: null });
   assert.deepEqual(matchRoute('/track/AB12-CD34'), { name: 'track', code: 'AB12-CD34' });
 });

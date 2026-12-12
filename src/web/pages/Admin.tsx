@@ -1,0 +1,156 @@
+// Moderator screen. Hiding it from other people is only a courtesy: the server checks the role on every action.
+import { useEffect, useState } from 'react';
+import { get, send, getReference, type Reference } from '../api';
+import { Message } from '../components/Cards';
+import { useTitle } from '../hooks';
+import { Link } from '../nav';
+import { useSession } from '../session';
+import { timeAgo } from '../format';
+
+interface Submission {
+  id: string; kind: 'new_listing' | 'edit_suggestion'; business_id: string | null; business_name: string | null; tracking_code: string;
+  payload: string; created_at: number; status: string; review_note: string | null; media: string | null;
+}
+interface Report {
+  id: string; business_id: string; business_name: string; business_slug: string; listing_status: string;
+  target_type: string; target_id: string; reason: string; details: string; created_at: number;
+}
+interface Queue { submissions: Submission[]; claims: unknown[]; reports: Report[] }
+
+const REASON: Record<string, string> = {
+  wrong_info: 'Something is wrong', wrong_location: 'Wrong location', duplicate: 'Listed twice', impersonation: 'Impersonation',
+  spam: 'Spam', harmful: 'Harmful or offensive', closed: 'Closed down', other: 'Other',
+};
+
+function Photos({ ids }: { ids: string[] }) {
+  if (!ids.length) return <p className="muted small">No photos.</p>;
+  return (
+    <div className="previews">
+      {ids.map((id) => (
+        <a key={id} href={`/media/${id}`} target="_blank" rel="noopener" className="preview">
+          <img src={`/media/${id}/thumb`} alt="Photo to review. Open for the full size." />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function SubmissionCard({ s, reference, onDone }: { s: Submission; reference: Reference | null; onDone: () => void }) {
+  const p = JSON.parse(s.payload) as Record<string, any>;
+  const photos: string[] = (s.media ? (JSON.parse(s.media) as (string | null)[]) : []).filter((x): x is string => !!x);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const category = reference?.categories.find((c) => c.id === p.categoryId)?.name ?? p.categoryId;
+  const area = reference?.areas.find((a) => a.id === p.areaId)?.name ?? p.areaId;
+
+  const decide = async (decision: 'approved' | 'rejected' | 'needs_info' | 'duplicate') => {
+    if ((decision === 'rejected' || decision === 'needs_info') && note.trim().length < 3) { setError('Add a short note so the person knows why.'); return; }
+    setBusy(true); setError('');
+    try { await send('POST', `/api/admin/submissions/${s.id}`, { decision, note: note.trim() }); onDone(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Failed'); setBusy(false); }
+  };
+
+  return (
+    <article className="queue-item">
+      <header>
+        <h3>{s.kind === 'new_listing' ? (p.name as string) : `Correction for ${s.business_name ?? 'a listing'}`}</h3>
+        <p className="muted small">{s.kind === 'new_listing' ? 'New listing' : 'Edit suggestion'} · {s.tracking_code} · {timeAgo(s.created_at, Math.floor(Date.now() / 1000))}{s.status === 'needs_info' ? ' · waiting for more information' : ''}</p>
+      </header>
+      <dl className="facts">
+        {s.kind === 'new_listing' && <><dt>Category</dt><dd>{category}</dd><dt>Area</dt><dd>{area}</dd></>}
+        {p.phone && <><dt>Phone</dt><dd>{p.phone}</dd></>}
+        {p.whatsapp && <><dt>WhatsApp</dt><dd>{p.whatsapp}</dd></>}
+        {p.landmark && <><dt>Landmark</dt><dd>{p.landmark}</dd></>}
+        {p.lat !== undefined && <><dt>Map pin</dt><dd><a href={`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`} target="_blank" rel="noopener">Open ({p.lat}, {p.lng})</a></dd></>}
+        {p.description && <><dt>Description</dt><dd className="desc">{p.description}</dd></>}
+        {s.business_id && s.kind === 'edit_suggestion' && <><dt>Listing</dt><dd>{s.business_name}</dd></>}
+      </dl>
+      <Photos ids={photos} />
+      <label>Note to the person (required to reject or ask for more)
+        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+      </label>
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide('approved')}>Approve</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => decide('needs_info')}>Ask for more</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => decide('duplicate')}>Already listed</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => decide('rejected')}>Reject</button>
+      </div>
+    </article>
+  );
+}
+
+function ReportCard({ r, onDone }: { r: Report; onDone: () => void }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const run = async (job: () => Promise<unknown>) => {
+    setBusy(true); setError('');
+    try { await job(); onDone(); } catch (e) { setError(e instanceof Error ? e.message : 'Failed'); setBusy(false); }
+  };
+  const need = () => { if (text.trim().length < 3) { setError('Write a short note about what you did.'); return false; } return true; };
+  const close = (status: 'resolved' | 'dismissed') => { if (need()) void run(() => send('POST', `/api/admin/reports/${r.id}`, { status, resolution: text.trim() })); };
+  const hideTarget = () => { if (need()) void run(async () => {
+    await send('POST', `/api/admin/content/${r.target_type}/${r.target_id}`, { action: 'hide', reason: text.trim() });
+    await send('POST', `/api/admin/reports/${r.id}`, { status: 'resolved', resolution: `Hidden: ${text.trim()}` });
+  }); };
+  const hideListing = () => { if (need()) void run(async () => {
+    await send('POST', `/api/admin/businesses/${r.business_id}/status`, { listingStatus: 'hidden', reason: text.trim() });
+    await send('POST', `/api/admin/reports/${r.id}`, { status: 'resolved', resolution: `Listing hidden: ${text.trim()}` });
+  }); };
+
+  return (
+    <article className="queue-item">
+      <header>
+        <h3>{REASON[r.reason] ?? r.reason}: {r.business_name}</h3>
+        <p className="muted small">About {r.target_type} · {timeAgo(r.created_at, Math.floor(Date.now() / 1000))} · <Link to={`/b/${r.business_slug}`}>View listing</Link></p>
+      </header>
+      {r.details && <p className="desc">{r.details}</p>}
+      <label>What did you decide or do?
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} />
+      </label>
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close('resolved')}>Resolved</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => close('dismissed')}>Dismiss</button>
+        {(r.target_type === 'media' || r.target_type === 'update') && <button type="button" className="btn" disabled={busy} onClick={hideTarget}>Hide this {r.target_type === 'media' ? 'photo' : 'post'}</button>}
+        <button type="button" className="btn" disabled={busy} onClick={hideListing}>Hide the listing</button>
+      </div>
+    </article>
+  );
+}
+
+export function Admin() {
+  useTitle('Moderation | SaloneX');
+  const { user, ready, openSignIn } = useSession();
+  const [queue, setQueue] = useState<Queue | null>(null);
+  const [ref, setRef] = useState<Reference | null>(null);
+  const [error, setError] = useState('');
+  const [tab, setTab] = useState<'submissions' | 'reports'>('submissions');
+  const staff = !!user && user.role !== 'user';
+
+  const load = () => get<Queue>('/api/admin/queue').then(setQueue).catch((e: Error) => setError(e.message));
+  useEffect(() => { if (staff) { void load(); void getReference().then(setRef).catch(() => undefined); } }, [staff]);
+
+  if (!ready) return <div className="wrap"><p className="muted pad">Loading…</p></div>;
+  if (!user) return <div className="wrap narrow"><Message title="Moderators sign in here"><p><button type="button" className="btn btn-primary" onClick={openSignIn}>Sign in</button></p></Message></div>;
+  if (!staff) return <div className="wrap narrow"><Message title="Moderators only"><p>This page is for SaloneX moderators.</p><p><Link to="/" className="btn">Back to home</Link></p></Message></div>;
+
+  return (
+    <div className="wrap">
+      <h1 className="page-title">Moderation</h1>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'submissions'} onClick={() => setTab('submissions')}>Suggestions{queue ? ` (${queue.submissions.length})` : ''}</button>
+        <button role="tab" aria-selected={tab === 'reports'} onClick={() => setTab('reports')}>Reports{queue ? ` (${queue.reports.length})` : ''}</button>
+      </div>
+      {error && <Message title="Could not load the queue">{error}</Message>}
+      {queue && tab === 'submissions' && (queue.submissions.length
+        ? queue.submissions.map((s) => <SubmissionCard key={s.id} s={s} reference={ref} onDone={load} />)
+        : <Message title="Nothing waiting">All suggestions have been reviewed.</Message>)}
+      {queue && tab === 'reports' && (queue.reports.length
+        ? queue.reports.map((r) => <ReportCard key={r.id} r={r} onDone={load} />)
+        : <Message title="No open reports" />)}
+    </div>
+  );
+}

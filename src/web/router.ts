@@ -4,6 +4,7 @@ export type Route =
   | { name: 'search' }
   | { name: 'listing'; slug: string }
   | { name: 'suggest' }
+  | { name: 'admin' }
   | { name: 'track'; code: string | null }
   | { name: 'notfound' };
 
@@ -12,6 +13,7 @@ export function matchRoute(pathname: string): Route {
   if (path === '/') return { name: 'home' };
   if (path === '/search') return { name: 'search' };
   if (path === '/suggest') return { name: 'suggest' };
+  if (path === '/admin') return { name: 'admin' };
   if (path === '/track') return { name: 'track', code: null };
   const track = /^\/track\/([^/]+)$/.exec(path);
   if (track) return { name: 'track', code: decodeURIComponent(track[1]!) };
