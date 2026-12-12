@@ -46,7 +46,7 @@
 		"FIREBASE_PROJECT_ID": "salonx-12ae6",
 		"FIREBASE_API_KEY": "AIzaSyB15F0KsshdF-HwMrTw_3IiiQNZrcfL12c",
 		"FIREBASE_AUTH_DOMAIN": "",
-		"TURNSTILE_SITE_KEY": "your-turnstile-site-key",
+		"TURNSTILE_SITE_KEY": "0x4AAAAAAGsn7HkU9D7cn7uO",
 		"SATELLITE_API_KEY": "your-esri-api-key"
 	},
 	"observability": {
