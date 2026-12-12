@@ -4,9 +4,9 @@ INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('food-dining', '
 INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('places-getaways', 'Places & Getaways', 2);
 INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('fashion-beauty', 'Fashion & Beauty', 3);
 INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('shops-products', 'Shops & Products', 4);
-INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('agriculture-produce', 'Agriculture & Produce', 5);
-INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('events-experiences', 'Events & Experiences', 6);
-INSERT OR IGNORE INTO categories (id, name, sort_order) VALUES ('professional-services', 'Business & Professional Services', 7);
+INSERT OR IGNORE INTO categories (id, name, sort_order, is_active) VALUES ('agriculture-produce', 'Agriculture & Produce', 5, 0);
+INSERT OR IGNORE INTO categories (id, name, sort_order, is_active) VALUES ('events-experiences', 'Events & Experiences', 6, 0);
+INSERT OR IGNORE INTO categories (id, name, sort_order, is_active) VALUES ('professional-services', 'Business & Professional Services', 7, 0);
 INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('eastern', NULL, 'region', 'Eastern');
 INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('kailahun', 'eastern', 'district', 'Kailahun');
 INSERT OR IGNORE INTO areas (id, parent_id, kind, name) VALUES ('kenema', 'eastern', 'district', 'Kenema');

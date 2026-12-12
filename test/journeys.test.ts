@@ -73,7 +73,7 @@ test('Journey C: a visitor suggests a business; it waits for review', async () =
 });
 
 test('Journey A: browse, search, open a listing and get directions without an account', async () => {
-  assert.equal((await call('GET', '/api/home')).data.categories.length, 7);
+  assert.equal((await call('GET', '/api/home')).data.categories.length, 4, 'four launch categories are shown');
   for (const q of ['fatu', 'cassava', 'filling station', 'freetown', 'food', 'mama fat']) {
     assert.equal((await call('GET', `/api/search?q=${encodeURIComponent(q)}`)).data.items.length, 1, q);
   }
