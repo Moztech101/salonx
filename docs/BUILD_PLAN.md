@@ -37,8 +37,8 @@ Each milestone is one pull request, or a short chain of them if it grows too lar
 - [x] Photos reviewed with their thumbnails before approval
 
 ### M4: Accounts and engagement (Journey B)
-- [ ] Saved and followed lists, notifications, settings, interests
-- [ ] Reset personalisation; delete account including uploaded photos
+- [x] Follow and Save buttons (finish after sign-in), saved and followed lists, updates, settings, interests
+- [x] Reset personalisation; delete account (**decision pending:** what happens to photos the person uploaded)
 - [ ] First recommendation rules, with a plain-language explanation (FR-050 and FR-051)
 
 ### M5: Ownership and updates (Journeys D and E)

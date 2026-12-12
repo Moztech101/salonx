@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { useLocation } from './nav';
 import { Admin } from './pages/Admin';
 import { Home } from './pages/Home';
+import { Me } from './pages/Me';
 import { ListingPage } from './pages/Listing';
 import { NotFound } from './pages/NotFound';
 import { Search } from './pages/Search';
@@ -27,6 +28,7 @@ function App() {
     case 'home': page = <Home />; break;
     case 'search': page = <Search search={search} />; break;
     case 'listing': page = <ListingPage key={route.slug} slug={route.slug} />; break;
+    case 'me': page = <Me />; break;
     case 'admin': page = <Admin />; break;
     case 'suggest': page = <Suggest />; break;
     case 'track': page = <Track key={route.code ?? ''} code={route.code} />; break;
