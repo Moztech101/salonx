@@ -5,6 +5,7 @@ import { Photo } from '../components/Photo';
 import { formatPrice, hoursByDay, mediaUrl, OPEN_LABEL, VERIFICATION_LABEL } from '../format';
 import { useApi, useTitle } from '../hooks';
 import { Link } from '../nav';
+import { useSession } from '../session';
 import { searchPath } from '../router';
 import { ReportDialog } from '../components/ReportDialog';
 import { NotFound } from './NotFound';
@@ -39,6 +40,7 @@ function Gallery({ photos, name }: { photos: string[]; name: string }) {
 
 export function ListingPage({ slug }: { slug: string }) {
   const [reporting, setReporting] = useState(false);
+  const { library, toggle } = useSession();
   const { data, error, loading } = useApi<ListingData>(`/api/businesses/${encodeURIComponent(slug)}`);
   useTitle(data ? `${data.name} | SaloneX` : 'SaloneX');
 
@@ -80,6 +82,15 @@ export function ListingPage({ slug }: { slug: string }) {
             {openLabel && <span className={`chip chip-${data.open.state}`}>{openLabel}</span>}
           </p>
           <p className="desc">{data.description}</p>
+
+          <div className="actions">
+            <button type="button" className="btn" aria-pressed={library.follows.has(data.id)} onClick={() => void toggle('follows', data.id, `/b/${data.slug}`)}>
+              {library.follows.has(data.id) ? 'Following' : 'Follow'}
+            </button>
+            <button type="button" className="btn" aria-pressed={library.saved.has(data.id)} onClick={() => void toggle('saved', data.id, `/b/${data.slug}`)}>
+              {library.saved.has(data.id) ? 'Saved' : 'Save'}
+            </button>
+          </div>
 
           {data.contacts.length > 0 && (
             <div className="actions">

@@ -16,7 +16,7 @@ export function Layout({ children, showSearch }: { children: ReactNode; showSear
             <Link to="/suggest">Suggest a business</Link>
             {user && user.role !== 'user' && <Link to="/admin">Moderate</Link>}
             {ready && (user
-              ? <><span className="who" title={user.email ?? ''}>{user.display_name}</span><button type="button" className="link" onClick={() => void signOut()}>Sign out</button></>
+              ? <><Link to="/me" className="who" title={user.email ?? ''}>{user.display_name}</Link><button type="button" className="link" onClick={() => void signOut()}>Sign out</button></>
               : <button type="button" className="btn btn-small" onClick={openSignIn}>Sign in</button>)}
           </nav>
         </div>
