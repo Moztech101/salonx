@@ -26,7 +26,9 @@ export default function MapView({ lat, lng, name }: { lat: number; lng: number; 
       loadCss();
       import('maplibre-gl').then((mod) => {
         if (cancelled) return;
-        const maplibre = mod.default ?? mod;
+        // The package exposes its API both as named exports and as a default object, depending on the bundler.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const maplibre: any = (mod as any).default ?? mod;
         const map = new maplibre.Map({ container: el, style: STYLE_URL, center: [lng, lat], zoom: 15, attributionControl: { compact: true } });
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
         new maplibre.Marker({ color: '#B4532A' }).setLngLat([lng, lat]).addTo(map);
