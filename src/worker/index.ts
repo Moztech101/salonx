@@ -1,3 +1,4 @@
+import { secure } from './lib/headers';
 import type { Env } from './env';
 import { cleanup } from './lib/cleanup';
 import { HttpError, json, type Ctx, type Handler } from './lib/http';
@@ -75,8 +76,7 @@ async function sharePage(request: Request, env: Env, slug: string): Promise<Resp
   return new Response(html, { status: b ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+const handle = async (request: Request, env: Env): Promise<Response> => {
     const url = new URL(request.url);
     try {
       const share = /^\/b\/([^/]+)$/.exec(url.pathname);
@@ -100,7 +100,10 @@ export default {
       console.error('unhandled', url.pathname, err instanceof Error ? err.stack : err);
       return json({ error: 'Something went wrong. Please try again.' }, 500);
     }
-  },
+  };
+
+export default {
+  fetch: async (request: Request, env: Env): Promise<Response> => secure(await handle(request, env)),
 
   /** Nightly tidy-up (Cron Trigger). */
   async scheduled(_event: unknown, env: Env): Promise<void> {
