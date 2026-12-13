@@ -204,3 +204,23 @@ test('demo listings load, can be searched and browsed, and can be removed cleanl
   assert.equal(count(t.SEARCH_DB, "SELECT count(*) c FROM search_docs WHERE business_id LIKE 'biz_demo%'"), 0);
   assert.equal((await call('GET', '/api/search?q=bakery')).data.items.length, 0);
 });
+
+test('security headers are on API responses, and public/_headers matches the code', async () => {
+  const res = await worker.fetch(new Request(ORIGIN + '/api/config'), t.env);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.ok(res.headers.get('strict-transport-security'));
+  const { ENFORCED, CSP } = await import('../src/worker/lib/headers');
+  const { readFileSync } = await import('node:fs');
+  const file = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
+  for (const [k, v] of Object.entries(ENFORCED)) assert.ok(file.includes(`${k}: ${v}`), `_headers is missing ${k}`);
+  assert.ok(file.includes(CSP), '_headers CSP differs from the code; regenerate it');
+});
+
+test('SQL injection text is treated as plain data', async () => {
+  const evil = encodeURIComponent("x' OR 1=1; DROP TABLE businesses;--");
+  assert.equal((await call('GET', `/api/search?q=${evil}`)).status, 200);
+  assert.equal((await call('GET', `/api/businesses?category=${evil}&area=${evil}&cursor=${evil}`)).status, 200);
+  const after = await call('GET', '/api/home');
+  assert.equal(after.status, 200); // the businesses table still exists
+});
