@@ -8,6 +8,7 @@ import { Link } from '../nav';
 import { useSession } from '../session';
 import { searchPath } from '../router';
 import { ReportDialog } from '../components/ReportDialog';
+import { ClaimDialog } from '../components/ClaimDialog';
 import { NotFound } from './NotFound';
 
 const MapView = lazy(() => import('../components/MapView'));
@@ -40,6 +41,7 @@ function Gallery({ photos, name }: { photos: string[]; name: string }) {
 
 export function ListingPage({ slug }: { slug: string }) {
   const [reporting, setReporting] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const { library, toggle } = useSession();
   const { data, error, loading } = useApi<ListingData>(`/api/businesses/${encodeURIComponent(slug)}`);
   useTitle(data ? `${data.name} | SaloneX` : 'SaloneX');
@@ -170,7 +172,11 @@ export function ListingPage({ slug }: { slug: string }) {
         </section>
       )}
 
-      <p className="small"><button type="button" className="link" onClick={() => setReporting(true)}>Report a problem with this listing</button></p>
+      <p className="small">
+        <button type="button" className="link" onClick={() => setReporting(true)}>Report a problem with this listing</button>
+        {data.verification_status !== 'verified' && <> · <button type="button" className="link" onClick={() => setClaiming(true)}>Own or manage this business? Claim it</button></>}
+      </p>
+      <ClaimDialog businessId={data.id} name={data.name} open={claiming} onClose={() => setClaiming(false)} />
       <ReportDialog businessId={data.id} open={reporting} onClose={() => setReporting(false)} />
       <p className="small muted">Last updated {new Date(data.updated_at * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Details can change, so call ahead.</p>
     </article>
