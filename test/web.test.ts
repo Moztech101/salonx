@@ -70,3 +70,9 @@ test('photo quality: small, dark and blurry photos are flagged; a good one passe
   assert.ok(judge(1600, 1200, dark, w, h).some((i) => i.text.includes('dark')));
   assert.ok(judge(1200, 1600, noisy, w, h).some((i) => i.text.includes('landscape')));
 });
+
+test('demo picture ids map to static files; real ids map to storage', () => {
+  assert.equal(mediaUrl('demo_img7'), '/demo/7.jpg');
+  assert.equal(mediaUrl('demo_img7', true), '/demo/7-thumb.jpg');
+  assert.equal(mediaUrl('med_abc'), '/media/med_abc');
+});
