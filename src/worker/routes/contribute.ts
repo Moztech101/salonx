@@ -101,7 +101,7 @@ const submissionBody = z.object({
   landmark: z.string().trim().max(200).optional(),
   description: z.string().trim().max(2000).optional(),
   phone: phoneField.optional(), whatsapp: phoneField.optional(), ...point,
-  photos: z.array(z.object({ mediaId: z.string().max(60), uploadToken: z.string().max(80).optional() })).max(2).default([]),
+  photos: z.array(z.object({ mediaId: z.string().max(60), uploadToken: z.string().max(80).optional() })).max(4).default([]),
   turnstileToken: z.string().max(3000).optional(),
 }).superRefine((v, ctx) => {
   const need = (ok: boolean, path: string, message: string) => { if (!ok) ctx.addIssue({ code: 'custom', path: [path], message }); };

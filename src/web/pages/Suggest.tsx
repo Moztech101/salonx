@@ -3,12 +3,14 @@ import { ApiError, getReference, send, sendBytes, type Area, type Reference } fr
 import { Message } from '../components/Cards';
 import { Turnstile } from '../components/Turnstile';
 import { useTitle } from '../hooks';
-import { MAIN, prepare, THUMB } from '../images';
+import { assess, MAIN, prepare, THUMB } from '../images';
+import type { Issue } from '../quality';
 import { Link } from '../nav';
 import { useSession } from '../session';
 
 interface Match { source: 'listing' | 'pending'; name?: string; slug?: string; reasons: string[]; possibleBranch?: boolean }
-interface Photo { file: File; preview: string }
+interface Photo { file: File; preview: string; issues: Issue[] }
+const MAX_PHOTOS = 4;
 
 const indent: Record<string, string> = { region: '', district: '  ', town: '    ', neighbourhood: '      ' };
 function orderedAreas(areas: Area[]): Area[] {
@@ -55,11 +57,18 @@ export function Suggest() {
     } catch { setMatches([]); }
   };
 
-  const addPhotos = (files: FileList | null) => {
+  const addPhotos = async (files: FileList | null) => {
     if (!files) return;
-    const next = [...photos];
-    for (const file of Array.from(files)) if (next.length < 2) next.push({ file, preview: URL.createObjectURL(file) });
-    setPhotos(next);
+    const added: Photo[] = [];
+    for (const file of Array.from(files)) {
+      if (photos.length + added.length >= MAX_PHOTOS) break;
+      added.push({ file, preview: URL.createObjectURL(file), issues: await assess(file).catch(() => []) });
+    }
+    // A photo that is far too small is turned away straight away; softer problems are shown as advice.
+    const keep = added.filter((p) => !p.issues.some((i) => i.level === 'block'));
+    for (const p of added) if (!keep.includes(p)) { URL.revokeObjectURL(p.preview); setProblems((e) => ({ ...e, photos: p.issues.find((i) => i.level === 'block')!.text })); }
+    if (keep.length) setProblems((e) => { const { photos: _drop, ...rest } = e; return rest; });
+    setPhotos([...photos, ...keep]);
   };
   const dropPhoto = (i: number) => { URL.revokeObjectURL(photos[i]!.preview); setPhotos(photos.filter((_, n) => n !== i)); };
 
@@ -184,17 +193,19 @@ export function Suggest() {
         </label>
 
         <fieldset>
-          <legend>Photos (optional, up to 2)</legend>
-          <p className="small muted">Photos are checked by a moderator. We remove location data from them automatically.</p>
+          <legend>Photos (optional, up to {MAX_PHOTOS})</legend>
+          <p className="small muted">Good photos help people choose you. Take them in daylight, hold the phone sideways, and show the front of the place, the inside, and your best product. A moderator checks every photo, and we remove location data automatically.</p>
+          {problems.photos && <p className="error" role="alert">{problems.photos}</p>}
           <div className="previews">
             {photos.map((p, i) => (
               <div key={p.preview} className="preview">
                 <img src={p.preview} alt={`Chosen photo ${i + 1}`} />
+                {p.issues.map((x) => <p key={x.text} className="small warn">{x.text}</p>)}
                 <button type="button" className="link" onClick={() => dropPhoto(i)}>Remove</button>
               </div>
             ))}
           </div>
-          {photos.length < 2 && <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />}
+          {photos.length < MAX_PHOTOS && <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { void addPhotos(e.target.files); e.target.value = ''; }} />}
         </fieldset>
 
         {!user && <Turnstile key={resetKey} onToken={onToken} />}
