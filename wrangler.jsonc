@@ -47,7 +47,7 @@
 		"FIREBASE_API_KEY": "AIzaSyB15F0KsshdF-HwMrTw_3IiiQNZrcfL12c",
 		"FIREBASE_AUTH_DOMAIN": "",
 		"TURNSTILE_SITE_KEY": "0x4AAAAAAGsn7HkU9D7cn7uO",
-		"SATELLITE_API_KEY": "your-esri-api-key"
+		"SATELLITE_API_KEY": "AAPTahaERbLXLDd_ehhw8YozeGQ..qIyd-68qmo-ZyIyj4sWm0AZab7EEjdFyaLLAPH5D5aTEoUFEGY0MvhrIjE3_V0pvEnpgqGwzCTMErJF-4naGckfUQ2FLkuFH79Exe8g_2nkzumVvMR7-i5urzxy6OvpCsVaJgTR4xiqddL-jbrFiv8xIy73PPRiI9uG1cFNwl4uC202skG4BpKdXTjFY8ZSvC510BzQdRq13AG23zdccTlJlsLwOpiWO51KYHW1yv9G5Wk-BGugsAT1_BtZvMDNm"
 	},
 	"observability": {
 		"enabled": true
