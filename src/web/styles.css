@@ -167,3 +167,14 @@ fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding:
 .map-frame.expanded .map-toggle-right { top: 12px; bottom: auto; right: 12px; }
 .map-frame.expanded .map-toggle:not(.map-toggle-right) { top: 12px; }
 .small.warn { color: var(--ink-2, #6b5a4c); background: #fdf3df; border-radius: 8px; padding: 6px 10px; margin: 6px 0 0; }
+
+/* Owner dashboard */
+.editor { display: grid; gap: 22px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line, #e7ddd0); }
+.editor h3 { margin: 0 0 8px; }
+.hours-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; }
+.hours-row .check { min-width: 130px; }
+.hours-row input[type=time] { width: auto; }
+.row2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+.ok { color: #1d5b3a; background: #e6f3ea; padding: 8px 12px; border-radius: 10px; margin: 0; font-weight: 500; }
+textarea { font: inherit; }

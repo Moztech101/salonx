@@ -14,6 +14,7 @@ export function Layout({ children, showSearch }: { children: ReactNode; showSear
           {showSearch && <SearchBox compact />}
           <nav className="header-nav" aria-label="Main">
             <Link to="/suggest">Suggest a business</Link>
+            {user && <Link to="/manage">My business</Link>}
             {user && user.role !== 'user' && <Link to="/admin">Moderate</Link>}
             {ready && (user
               ? <><Link to="/me" className="who" title={user.email ?? ''}>{user.display_name}</Link><button type="button" className="link" onClick={() => void signOut()}>Sign out</button></>

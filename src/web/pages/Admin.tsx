@@ -15,7 +15,11 @@ interface Report {
   id: string; business_id: string; business_name: string; business_slug: string; listing_status: string;
   target_type: string; target_id: string; reason: string; details: string; created_at: number;
 }
-interface Queue { submissions: Submission[]; claims: unknown[]; reports: Report[] }
+interface Claim {
+  id: string; business_id: string; business_name: string; relationship: string; contact_phone: string; statement: string;
+  status: string; created_at: number; display_name: string; email: string | null; evidence: string | null;
+}
+interface Queue { submissions: Submission[]; claims: Claim[]; reports: Report[] }
 
 const REASON: Record<string, string> = {
   wrong_info: 'Something is wrong', wrong_location: 'Wrong location', duplicate: 'Listed twice', impersonation: 'Impersonation',
@@ -81,6 +85,44 @@ function SubmissionCard({ s, reference, onDone }: { s: Submission; reference: Re
   );
 }
 
+function ClaimCard({ c, onDone }: { c: Claim; onDone: () => void }) {
+  const [method, setMethod] = useState('phone_callback');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const decide = async (decision: 'approved' | 'rejected' | 'needs_info') => {
+    if (decision !== 'approved' && text.trim().length < 3) { setError('Write a short note for the claimant.'); return; }
+    setBusy(true); setError('');
+    try { await send('POST', `/api/admin/claims/${c.id}`, { decision, note: text.trim(), ...(decision === 'approved' ? { method } : {}) }); onDone(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Failed'); setBusy(false); }
+  };
+  const evidence: string[] = JSON.parse(c.evidence ?? '[]');
+  return (
+    <article className="queue-item">
+      <header>
+        <h3>{c.business_name}</h3>
+        <p className="muted small">{c.display_name}{c.email ? ` (${c.email})` : ''} says: {c.relationship} · call <strong>{c.contact_phone}</strong> · {timeAgo(c.created_at, Math.floor(Date.now() / 1000))}</p>
+      </header>
+      {c.statement && <p className="desc">{c.statement}</p>}
+      <Photos ids={evidence} />
+      <p className="small muted">Phone the number above and ask something only the owner would know. Record how you checked.</p>
+      <label>How did you verify?
+        <select value={method} onChange={(e) => setMethod(e.target.value)}>
+          <option value="phone_callback">Phone call back</option><option value="site_visit">Site visit</option>
+          <option value="document">Document</option><option value="other">Other</option>
+        </select>
+      </label>
+      <label>Note (required to reject or ask for more)<input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} /></label>
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide('approved')}>Approve</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => decide('needs_info')}>Ask for more</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => decide('rejected')}>Reject</button>
+      </div>
+    </article>
+  );
+}
+
 function ReportCard({ r, onDone }: { r: Report; onDone: () => void }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -127,7 +169,7 @@ export function Admin() {
   const [queue, setQueue] = useState<Queue | null>(null);
   const [ref, setRef] = useState<Reference | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'submissions' | 'reports'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'claims' | 'reports'>('submissions');
   const staff = !!user && user.role !== 'user';
 
   const load = () => get<Queue>('/api/admin/queue').then(setQueue).catch((e: Error) => setError(e.message));
@@ -142,12 +184,16 @@ export function Admin() {
       <h1 className="page-title">Moderation</h1>
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'submissions'} onClick={() => setTab('submissions')}>Suggestions{queue ? ` (${queue.submissions.length})` : ''}</button>
+        <button role="tab" aria-selected={tab === 'claims'} onClick={() => setTab('claims')}>Claims{queue ? ` (${queue.claims.length})` : ''}</button>
         <button role="tab" aria-selected={tab === 'reports'} onClick={() => setTab('reports')}>Reports{queue ? ` (${queue.reports.length})` : ''}</button>
       </div>
       {error && <Message title="Could not load the queue">{error}</Message>}
       {queue && tab === 'submissions' && (queue.submissions.length
         ? queue.submissions.map((s) => <SubmissionCard key={s.id} s={s} reference={ref} onDone={load} />)
         : <Message title="Nothing waiting">All suggestions have been reviewed.</Message>)}
+      {queue && tab === 'claims' && (queue.claims.length
+        ? queue.claims.map((c) => <ClaimCard key={c.id} c={c} onDone={load} />)
+        : <Message title="No claims waiting" />)}
       {queue && tab === 'reports' && (queue.reports.length
         ? queue.reports.map((r) => <ReportCard key={r.id} r={r} onDone={load} />)
         : <Message title="No open reports" />)}

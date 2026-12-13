@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { Layout } from './components/Layout';
 import { useLocation } from './nav';
+import { Manage } from './pages/Manage';
 import { Admin } from './pages/Admin';
 import { Home } from './pages/Home';
 import { Me } from './pages/Me';
@@ -30,6 +31,7 @@ function App() {
     case 'listing': page = <ListingPage key={route.slug} slug={route.slug} />; break;
     case 'me': page = <Me />; break;
     case 'admin': page = <Admin />; break;
+    case 'manage': page = <Manage />; break;
     case 'suggest': page = <Suggest />; break;
     case 'track': page = <Track key={route.code ?? ''} code={route.code} />; break;
     default: page = <NotFound />;

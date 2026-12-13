@@ -58,3 +58,9 @@ Each milestone is one pull request, or a short chain of them if it grows too lar
 2. Type check and tests pass. New behaviour has a test.
 3. No secrets, real personal data or real business data in the repository.
 4. The pull request says what was and was not tested.
+
+
+## M5 status (2026-12-13)
+
+Built: claim dialog on every listing (private proof photos), moderator Claims tab (records how the owner was verified; cannot approve your own claim), owner dashboard at /manage (open/closed status, description, landmark, phones, opening hours, news posts with photo, add photos, 30-day views/actions/followers). Checked end to end in a browser: claim, approval, private evidence (staff 200, anonymous 404), owner edits visible to visitors.
+Still to do: menu and product editing by owners, editing or removing own posts, merging duplicate listings, fixing a wrong map pin, For-you recommendations.
