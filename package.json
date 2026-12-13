@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "db:local": "wrangler d1 migrations apply salonex --local && wrangler d1 migrations apply salonex-search --local && wrangler d1 execute salonex --local --file=seed/seed.sql",
     "db:demo": "wrangler d1 execute salonex --local --file=seed/demo.sql && wrangler d1 execute salonex-search --local --file=seed/demo_search.sql",
+    "db:demo:images": "wrangler d1 execute salonex --local --file=seed/demo_images.sql",
+    "db:demo:images:remote": "wrangler d1 execute salonex --remote --file=seed/demo_images.sql",
     "db:demo:remote": "wrangler d1 execute salonex --remote --file=seed/demo.sql && wrangler d1 execute salonex-search --remote --file=seed/demo_search.sql",
     "db:demo:remove:remote": "wrangler d1 execute salonex --remote --file=seed/demo_remove.sql && wrangler d1 execute salonex-search --remote --file=seed/demo_remove_search.sql",
     "db:remote": "wrangler d1 migrations apply salonex --remote && wrangler d1 migrations apply salonex-search --remote && wrangler d1 execute salonex --remote --file=seed/seed.sql",

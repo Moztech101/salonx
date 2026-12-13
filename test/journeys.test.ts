@@ -189,6 +189,11 @@ test('demo listings load, can be searched and browsed, and can be removed cleanl
   const run = (db: any, file: string) => db.raw.exec(readFileSync(file, 'utf8'));
   const count = (db: any, sql: string): number => Number((db.raw.prepare(sql).get() as { c: number }).c);
   run(t.DB, 'seed/demo.sql'); run(t.SEARCH_DB, 'seed/demo_search.sql');
+  run(t.DB, 'seed/demo_images.sql'); run(t.DB, 'seed/demo_images.sql'); // twice: must be safe to repeat
+  assert.equal(count(t.DB, "SELECT count(*) c FROM business_media WHERE business_id LIKE 'biz_demo%' AND is_cover = 1"), 16);
+  const covers = await call('GET', '/api/businesses?category=food-dining');
+  const demos = covers.data.items.filter((i: any) => i.slug.startsWith('demo-'));
+  assert.ok(demos.length > 0 && demos.every((i: any) => String(i.cover_media_id ?? i.photo ?? '').startsWith('demo_img')), 'demo cards have a cover');
   const found = await call('GET', '/api/search?q=bakery');
   assert.ok(found.data.items.some((i: any) => i.name === 'Sweet Mama Bakery (Demo)'));
   const area = await call('GET', '/api/businesses?category=places-getaways&area=town-freetown');
@@ -198,7 +203,7 @@ test('demo listings load, can be searched and browsed, and can be removed cleanl
   assert.ok(one.data.hours.length > 0 && one.data.items.length > 0 && one.data.locations[0].directionsUrl);
   assert.equal(count(t.DB, "SELECT count(*) c FROM businesses WHERE id LIKE 'biz_demo%'"), 16);
   run(t.DB, 'seed/demo_remove.sql'); run(t.SEARCH_DB, 'seed/demo_remove_search.sql');
-  for (const sql of ["SELECT count(*) c FROM businesses WHERE id LIKE 'biz_demo%'", "SELECT count(*) c FROM business_items WHERE business_id LIKE 'biz_demo%'", "SELECT count(*) c FROM opening_hours WHERE location_id LIKE 'loc_demo%'"]) {
+  for (const sql of ["SELECT count(*) c FROM businesses WHERE id LIKE 'biz_demo%'", "SELECT count(*) c FROM business_items WHERE business_id LIKE 'biz_demo%'", "SELECT count(*) c FROM opening_hours WHERE location_id LIKE 'loc_demo%'", "SELECT count(*) c FROM media WHERE id LIKE 'demo_img%'"]) {
     assert.equal(count(t.DB, sql), 0, sql);
   }
   assert.equal(count(t.SEARCH_DB, "SELECT count(*) c FROM search_docs WHERE business_id LIKE 'biz_demo%'"), 0);

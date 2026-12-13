@@ -31,7 +31,12 @@ export function hoursByDay(rows: HoursRow[]): DayHours[] | null {
   }));
 }
 
-export const mediaUrl = (id: string, thumb = false) => `/media/${encodeURIComponent(id)}${thumb ? '/thumb' : ''}`;
+// Demo pictures (ids like demo_img3) are plain files in public/demo; everything else is served from storage.
+export const mediaUrl = (id: string, thumb = false) => {
+  const demo = /^demo_img(\d{1,3})$/.exec(id);
+  if (demo) return `/demo/${demo[1]}${thumb ? '-thumb' : ''}.jpg`;
+  return `/media/${encodeURIComponent(id)}${thumb ? '/thumb' : ''}`;
+};
 
 export const OPEN_LABEL: Record<string, string> = {
   open: 'Open now', closed: 'Closed now', by_appointment: 'By appointment',

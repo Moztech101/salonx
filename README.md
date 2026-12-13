@@ -151,7 +151,8 @@ Use `role='moderator'` for helpers who should review but not do admin tasks. Giv
 16 clearly fictional listings (every name ends in "(Demo)") can be loaded so people can try search, browse and suggest:
 
 ```bash
-npm run db:demo:remote          # add them
+npm run db:demo:remote          # add them (run once)
+npm run db:demo:images:remote   # add their cover pictures (safe to repeat)
 npm run db:demo:remove:remote   # take them all away again
 ```
 
