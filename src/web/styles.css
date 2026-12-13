@@ -166,3 +166,4 @@ fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding:
 .map-toggle-right { left: auto; right: 10px; bottom: 34px; }
 .map-frame.expanded .map-toggle-right { top: 12px; bottom: auto; right: 12px; }
 .map-frame.expanded .map-toggle:not(.map-toggle-right) { top: 12px; }
+.small.warn { color: var(--ink-2, #6b5a4c); background: #fdf3df; border-radius: 8px; padding: 6px 10px; margin: 6px 0 0; }

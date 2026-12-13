@@ -56,3 +56,17 @@ test('suggest and track routes', () => {
   assert.deepEqual(matchRoute('/track'), { name: 'track', code: null });
   assert.deepEqual(matchRoute('/track/AB12-CD34'), { name: 'track', code: 'AB12-CD34' });
 });
+
+import { judge } from '../src/web/quality';
+
+test('photo quality: small, dark and blurry photos are flagged; a good one passes', () => {
+  const w = 64, h = 48;
+  const noisy = new Uint8ClampedArray(w * h).map((_, i) => ((i * 7919) % 255)); // lots of edges and mid brightness
+  const flat = new Uint8ClampedArray(w * h).fill(128);                           // no edges at all
+  const dark = new Uint8ClampedArray(w * h).fill(10);
+  assert.deepEqual(judge(1600, 1200, noisy, w, h), []);
+  assert.ok(judge(400, 300, noisy, w, h).some((i) => i.level === 'block'));
+  assert.ok(judge(1600, 1200, flat, w, h).some((i) => i.text.includes('blurry')));
+  assert.ok(judge(1600, 1200, dark, w, h).some((i) => i.text.includes('dark')));
+  assert.ok(judge(1200, 1600, noisy, w, h).some((i) => i.text.includes('landscape')));
+});
