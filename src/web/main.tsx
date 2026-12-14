@@ -1,5 +1,6 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { initMotion } from './motion';
 import './styles.css';
 import { Layout } from './components/Layout';
 import { useLocation } from './nav';
@@ -39,4 +40,5 @@ function App() {
   return <Layout showSearch={['listing', 'notfound'].includes(route.name)}>{page}</Layout>;
 }
 
+initMotion();
 createRoot(document.getElementById('root')!).render(<StrictMode><SessionProvider><App /><SignInDialog /></SessionProvider></StrictMode>);
