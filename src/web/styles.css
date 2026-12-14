@@ -178,3 +178,65 @@ fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding:
 @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
 .ok { color: #1d5b3a; background: #e6f3ea; padding: 8px 12px; border-radius: 10px; margin: 0; font-weight: 500; }
 textarea { font: inherit; }
+
+/* ===== Motion, depth and illustrated placeholders ===== */
+.reveal { opacity: 0; translate: 0 22px; scale: .97; transition: opacity .6s ease, translate .7s cubic-bezier(.2,.7,.2,1), scale .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.in { opacity: 1; translate: 0 0; scale: 1; }
+.grid > .reveal:nth-child(2), .tiles > .reveal:nth-child(2) { transition-delay: .06s; } .grid > .reveal:nth-child(3), .tiles > .reveal:nth-child(3) { transition-delay: .12s; }
+.grid > .reveal:nth-child(4), .tiles > .reveal:nth-child(4) { transition-delay: .18s; } .grid > .reveal:nth-child(n+5) { transition-delay: .22s; }
+
+[data-tilt] { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .3s ease; will-change: transform; }
+[data-tilt].tilting { transition: transform .08s linear, box-shadow .3s ease; box-shadow: 0 22px 44px -16px rgba(43,34,28,.38); }
+[data-tilt]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.34), transparent 55%); }
+[data-tilt].tilting::after { opacity: 1; }
+.card-body { transform: translateZ(26px); }
+
+.photo.placeholder { position: relative; overflow: hidden; }
+.photo.placeholder[data-cat^="shops"] { background: var(--wash-3); }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tile { position: relative; overflow: hidden; isolation: isolate; }
+.tile .art { z-index: -1; opacity: .9; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.tile:hover .art { transform: scale(1.08); }
+.tile::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(20,12,8,.55), transparent 62%); }
+.tile span { text-shadow: 0 2px 10px rgba(0,0,0,.4); transform: translateZ(30px); }
+.art .steam { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 5; stroke-linecap: round; animation: steam 3.6s ease-in-out infinite; opacity: 0; }
+.art .steam.s2 { animation-delay: .9s; } .art .steam.s3 { animation-delay: 1.8s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(14px); } 35% { opacity: .85; } 100% { opacity: 0; transform: translateY(-16px); } }
+.art .bob { animation: bob 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bob { 50% { transform: translateY(-4px) scale(1.03); } }
+.art .sun { animation: glow 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes glow { 50% { transform: scale(1.12); opacity: .85; } }
+.art .waves { animation: drift 9s linear infinite; } .art .waves.w2 { animation-duration: 6s; animation-direction: reverse; }
+@keyframes drift { to { transform: translateX(200px); } }
+.art .sway { animation: sway 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes sway { 50% { transform: rotate(4deg); } }
+.art .awning { animation: flutter 3.8s ease-in-out infinite; transform-origin: 50% 0; transform-box: fill-box; }
+@keyframes flutter { 50% { transform: skewX(-2deg); } }
+.art .box { animation: hop 2.6s ease-in-out infinite; }
+@keyframes hop { 50% { transform: translateY(-5px); } }
+.art .spin { animation: slide 14s linear infinite; }
+@keyframes slide { to { transform: translate(-100px, -90px); } }
+.art .dress { animation: bob 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+/* Hero: a slow-moving colour field behind the headline, and a collage that floats in 3D. */
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ''; position: absolute; inset: -20% -10% auto -10%; height: 90%; z-index: -1; filter: blur(60px); opacity: .55;
+  background: radial-gradient(40% 50% at 20% 30%, rgba(233,165,107,.55), transparent 70%), radial-gradient(40% 50% at 80% 20%, rgba(127,179,196,.5), transparent 70%), radial-gradient(35% 45% at 55% 80%, rgba(201,154,59,.4), transparent 70%);
+  animation: aurora 16s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translate3d(3%, 4%, 0) scale(1.08); } }
+.hero h1 { background: linear-gradient(100deg, var(--ink) 30%, var(--accent) 75%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.collage { perspective: 1100px; }
+.collage-tile { transform: rotateY(-8deg) rotateX(3deg); box-shadow: 0 18px 30px -18px rgba(43,34,28,.5); animation: float 7s ease-in-out infinite; }
+.collage-tile.t2 { animation-delay: -1.2s; } .collage-tile.t3 { animation-delay: -2.4s; } .collage-tile.t4 { animation-delay: -3.6s; } .collage-tile.t5 { animation-delay: -4.8s; } .collage-tile.t6 { animation-delay: -6s; }
+@keyframes float { 50% { transform: rotateY(-8deg) rotateX(3deg) translateY(-8px); } }
+.site-header { backdrop-filter: saturate(1.4) blur(14px); background: color-mix(in srgb, var(--bg) 80%, transparent); }
+.btn, .search button { transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s; }
+.btn:hover, .search button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(43,34,28,.45); }
+.btn:active { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; translate: 0 0; scale: 1; transition: none; }
+  [data-tilt], .collage-tile, .art *, .hero::before { animation: none !important; transition: none !important; }
+  .art .steam { opacity: .6; }
+}
