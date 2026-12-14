@@ -165,3 +165,14 @@ The map shows a **Satellite** button when `SATELLITE_API_KEY` is set in `wrangle
 2. Create an API key (Dashboard, API keys, New API key). Under privileges, choose **Basemaps** (static basemap tiles).
 3. Under **Referrers**, add your site address, for example `https://salonex.lordmoturay.workers.dev`. This keeps others from using your key.
 4. Put the key in `wrangler.jsonc` as `SATELLITE_API_KEY` and deploy.
+
+## Importing real businesses (kept out of this repository)
+
+Real listings are data, not code, so the files stay on your computer and never go into the public repo.
+
+1. Put `real.sql` and `real_search.sql` in `seed/real/` (that folder is git-ignored).
+2. Remove the demo places: `npm run db:demo:remove:remote`.
+3. Load the real ones: `npm run db:real:load:remote`. Safe to repeat; each run replaces the previous import.
+4. To take them all out again: `npm run db:real:remove:remote`.
+
+Imported listings are "unclaimed" and show a notice that they come from public information. Owners claim them, and moderators confirm. To build a new import from a researched list: `node scripts/import-real.mjs path/to/data.mjs`.

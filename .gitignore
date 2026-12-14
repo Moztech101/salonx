@@ -4,3 +4,4 @@ dist/
 .dev.vars
 backup*.sql
 public/assets/
+seed/real/

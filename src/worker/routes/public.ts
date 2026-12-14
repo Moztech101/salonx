@@ -114,7 +114,9 @@ export const listing: Handler = async ({ env, params, now }) => {
     locations: locations!.results.map((l: any) => ({ ...l, directionsUrl: l.lat === null ? null : directionsUrl(l) })),
     contacts: contacts!.results.map((x: any) => ({
       kind: x.kind, value: x.value,
-      href: x.kind === 'phone' ? telLink(x.value_normalized) : x.kind === 'whatsapp' ? whatsappLink(x.value_normalized) : null,
+      href: x.kind === 'phone' ? telLink(x.value_normalized)
+        : x.kind === 'whatsapp' ? whatsappLink(x.value_normalized)
+        : ['website', 'facebook', 'instagram'].includes(x.kind) && /^https?:\/\/[^\s'"<>]+$/i.test(x.value) ? x.value : null, // only plain web addresses become links
     })),
     hours: allHours, photos: photos!.results.map((p) => p.id), items: items!.results, updates: updates!.results,
   });
