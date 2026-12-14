@@ -16,7 +16,7 @@ export interface Contact { kind: string; value: string; href: string | null }
 export interface Item { kind: string; name: string; description: string | null; price_minor: number | null; currency: string; is_available: number }
 export interface Listing {
   id: string; slug: string; name: string; description: string; category_id: string; category: string;
-  verification_status: string; updated_at: number;
+  verification_status: string; updated_at: number; attributes: Record<string, unknown>;
   open: { state: 'unknown' | 'open' | 'closed' | 'by_appointment'; source: string };
   locations: Location[]; contacts: Contact[];
   hours: { location_id: string; day_of_week: number; opens_min: number; closes_min: number }[];

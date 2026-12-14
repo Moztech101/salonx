@@ -172,6 +172,12 @@ export function ListingPage({ slug }: { slug: string }) {
         </section>
       )}
 
+      {(data.attributes as { source?: { urls: string[] } }).source && (
+        <p className="notice small">
+          This listing was put together from public information and has not been confirmed by the owner, so call ahead to check details.
+          {' '}{(data.attributes as { source: { urls: string[] } }).source.urls.slice(0, 2).map((u, i) => <a key={u} href={u} rel="noopener nofollow" target="_blank">{i ? ', ' : 'Source: '}{new URL(u).hostname.replace(/^www\./, '')}</a>)}
+        </p>
+      )}
       <p className="small">
         <button type="button" className="link" onClick={() => setReporting(true)}>Report a problem with this listing</button>
         {data.verification_status !== 'verified' && <> · <button type="button" className="link" onClick={() => setClaiming(true)}>Own or manage this business? Claim it</button></>}
