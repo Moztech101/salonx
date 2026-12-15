@@ -1,6 +1,7 @@
 import type { HomeData } from '../api';
 import { CategoryTile, ListingCard, Message, UpdateCard } from '../components/Cards';
 import { Collage } from '../components/Collage';
+import { HeroSlider } from '../components/HeroSlider';
 import { SearchBox } from '../components/SearchBox';
 import { useApi, useTitle } from '../hooks';
 
@@ -18,7 +19,7 @@ export function Home() {
             <p className="lead">Restaurants, getaways, shops and fashion, with the phone number, the landmark and the directions.</p>
             <SearchBox />
           </div>
-          <Collage />
+          {data?.banners?.length ? <HeroSlider banners={data.banners} /> : <Collage />}
         </div>
       </section>
 

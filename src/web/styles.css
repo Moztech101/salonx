@@ -240,3 +240,30 @@ textarea { font: inherit; }
   [data-tilt], .collage-tile, .art *, .hero::before { animation: none !important; transition: none !important; }
   .art .steam { opacity: .6; }
 }
+
+/* Home banner slider */
+.btn-light { background: rgba(255,255,255,.92); color: var(--ink); border-color: transparent; }
+.slider { position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 4 / 3; background: #2b221c; box-shadow: 0 30px 50px -28px rgba(43,34,28,.65); touch-action: pan-y; user-select: none; perspective: 1000px; }
+.slides { display: flex; height: 100%; transition: transform .9s cubic-bezier(.65,.05,.2,1); }
+.slide { flex: 0 0 100%; height: 100%; overflow: hidden; }
+.slide img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04) translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)); transition: transform .5s ease-out; }
+.slide.on img { animation: kenburns 9s ease-out forwards; }
+@keyframes kenburns { from { scale: 1; } to { scale: 1.1; } }
+.slide-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,14,10,0) 40%, rgba(20,14,10,.72)); pointer-events: none; }
+.slide-copy { position: absolute; left: 22px; right: 22px; bottom: 34px; color: #fff; animation: copyin .8s .25s both cubic-bezier(.2,.7,.2,1); }
+.slide-copy h2 { font-family: Georgia, serif; font-size: clamp(1.3rem, 2.6vw, 1.9rem); margin: 0 0 6px; text-shadow: 0 2px 14px rgba(0,0,0,.45); }
+.slide-copy p { margin: 0 0 12px; max-width: 34ch; opacity: .92; }
+@keyframes copyin { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.slide-nav { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); font-size: 1.5rem; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s, scale .2s; }
+.slider:hover .slide-nav, .slide-nav:focus-visible { opacity: 1; } .slide-nav:hover { scale: 1.08; }
+.slide-nav.prev { left: 10px; } .slide-nav.next { right: 10px; }
+@media (hover: none) { .slide-nav { display: none; } }
+.dots { position: absolute; right: 18px; bottom: 14px; display: flex; gap: 7px; }
+.dots button { width: 9px; height: 9px; padding: 0; border-radius: 99px; border: 0; background: rgba(255,255,255,.5); cursor: pointer; transition: width .3s, background .3s; }
+.dots button[aria-current="true"] { width: 26px; background: #fff; }
+.slide-credit { position: absolute; left: 14px; bottom: 6px; margin: 0; font-size: .68rem; color: rgba(255,255,255,.8); }
+.slide-credit a { color: inherit; }
+.banner-row { display: grid; grid-template-columns: 160px 1fr; gap: 16px; }
+.banner-thumb { width: 160px; height: 110px; object-fit: cover; border-radius: 12px; background: #eee; }
+@media (max-width: 640px) { .banner-row { grid-template-columns: 1fr; } .slider { aspect-ratio: 3 / 2; } }
+@media (prefers-reduced-motion: reduce) { .slide.on img, .slide-copy { animation: none; } .slides { transition: none; } }

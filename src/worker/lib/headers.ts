@@ -17,7 +17,7 @@ export const CSP = [
   "default-src 'self'",
   "script-src 'self' https://challenges.cloudflare.com https://apis.google.com",
   "style-src 'self' 'unsafe-inline'",                     // the map library sets inline styles
-  "img-src 'self' data: blob: https://tiles.openfreemap.org https://ibasemaps-api.arcgis.com https://*.googleusercontent.com",
+  "img-src 'self' data: blob: https://tiles.openfreemap.org https://ibasemaps-api.arcgis.com https://*.googleusercontent.com https://upload.wikimedia.org",
   "font-src 'self' data:",
   "connect-src 'self' https://tiles.openfreemap.org https://ibasemaps-api.arcgis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com",
   "frame-src https://challenges.cloudflare.com https://*.firebaseapp.com https://accounts.google.com",

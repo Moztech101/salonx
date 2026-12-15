@@ -1,6 +1,8 @@
 // Moderator screen. Hiding it from other people is only a courtesy: the server checks the role on every action.
 import { useEffect, useState } from 'react';
-import { get, send, getReference, type Reference } from '../api';
+import { get, send, sendBytes, getReference, type Banner, type Reference } from '../api';
+import { prepare } from '../images';
+import { mediaUrl } from '../format';
 import { Message } from '../components/Cards';
 import { useTitle } from '../hooks';
 import { Link } from '../nav';
@@ -163,13 +165,87 @@ function ReportCard({ r, onDone }: { r: Report; onDone: () => void }) {
   );
 }
 
+function BannerRow({ b, first, last, onDone }: { b: Banner; first: boolean; last: boolean; onDone: () => void }) {
+  const [headline, setHeadline] = useState(b.headline); const [subline, setSubline] = useState(b.subline);
+  const [link, setLink] = useState(b.link ?? ''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const act = async (body: unknown) => {
+    setBusy(true); setError('');
+    try { await send('PATCH', `/api/admin/banners/${b.id}`, body); onDone(); } catch (e) { setError(e instanceof Error ? e.message : 'Failed'); } finally { setBusy(false); }
+  };
+  return (
+    <article className="queue-item banner-row">
+      <img src={b.mediaId ? mediaUrl(b.mediaId, true) : b.imageUrl ?? ''} alt="" className="banner-thumb" />
+      <div className="banner-fields">
+        <label>Headline<input value={headline} maxLength={80} onChange={(e) => setHeadline(e.target.value)} /></label>
+        <label>Short line<input value={subline} maxLength={160} onChange={(e) => setSubline(e.target.value)} /></label>
+        <label>Link (optional, for example /search?category=food-dining)<input value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} /></label>
+        {b.credit && <p className="muted small">Credit shown: {b.credit}</p>}
+        {error && <p role="alert" className="error">{error}</p>}
+        <p className="actions">
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act({ headline, subline, link: link.trim() || null })}>Save text</button>
+          <button type="button" className="btn" disabled={busy || first} onClick={() => act({ move: 'up' })}>Move up</button>
+          <button type="button" className="btn" disabled={busy || last} onClick={() => act({ move: 'down' })}>Move down</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => act({ isActive: !b.isActive })}>{b.isActive ? 'Hide' : 'Show'}</button>
+          <button type="button" className="btn" disabled={busy} onClick={async () => { if (confirm('Remove this banner?')) { setBusy(true); try { await send('DELETE', `/api/admin/banners/${b.id}`); onDone(); } catch (e) { setError(e instanceof Error ? e.message : 'Failed'); setBusy(false); } } }}>Remove</button>
+        </p>
+      </div>
+    </article>
+  );
+}
+
+function Banners() {
+  const [rows, setRows] = useState<Banner[] | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [headline, setHeadline] = useState(''); const [subline, setSubline] = useState(''); const [link, setLink] = useState('');
+  const [wiki, setWiki] = useState(''); const [credit, setCredit] = useState(''); const [creditUrl, setCreditUrl] = useState('');
+  const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const load = () => get<{ banners: Banner[] }>('/api/admin/banners').then((r) => setRows(r.banners)).catch((e: Error) => setError(e.message));
+  useEffect(() => { void load(); }, []);
+  const add = async () => {
+    setBusy(true); setError('');
+    try {
+      let mediaId: string | null = null;
+      if (file) {
+        const [main, thumb] = await Promise.all([prepare(file, { edge: 1600, bytes: 450_000 }), prepare(file, { edge: 480, bytes: 60_000 })]);
+        const res = await sendBytes<{ mediaId: string; uploadToken: string }>('POST', '/api/media?purpose=update', main);
+        await sendBytes('PUT', `/api/media/${res.mediaId}/thumb`, thumb, { 'x-upload-token': res.uploadToken });
+        mediaId = res.mediaId;
+      }
+      await send('POST', '/api/admin/banners', {
+        mediaId, imageUrl: mediaId ? null : wiki.trim() || null, headline, subline, link: link.trim() || null,
+        credit: mediaId ? '' : credit, creditUrl: mediaId ? null : creditUrl.trim() || null,
+      });
+      setFile(null); setHeadline(''); setSubline(''); setLink(''); setWiki(''); setCredit(''); setCreditUrl(''); await load();
+    } catch (e) { setError(e instanceof Error ? e.message : 'Failed'); } finally { setBusy(false); }
+  };
+  return (
+    <section>
+      <p className="muted">These pictures slide across the top of the home page. Change them any time, with no code and no deploy. Without banners the home page shows its default collage.</p>
+      {rows?.map((b, k) => <BannerRow key={b.id + (b.isActive ?? '')} b={b} first={k === 0} last={k === rows.length - 1} onDone={load} />)}
+      <article className="queue-item">
+        <h3>Add a banner</h3>
+        <label>Photo from your device (landscape works best)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+        <p className="muted small">Or, for a Wikimedia Commons picture, paste its upload.wikimedia.org address and the credit that its licence needs.</p>
+        <label>Wikimedia picture address<input value={wiki} disabled={!!file} onChange={(e) => setWiki(e.target.value)} placeholder="https://upload.wikimedia.org/…" /></label>
+        <label>Credit line<input value={credit} disabled={!!file} maxLength={200} onChange={(e) => setCredit(e.target.value)} placeholder="Photo: Name, CC BY-SA 4.0" /></label>
+        <label>Credit link<input value={creditUrl} disabled={!!file} onChange={(e) => setCreditUrl(e.target.value)} placeholder="https://commons.wikimedia.org/wiki/File:…" /></label>
+        <label>Headline<input value={headline} maxLength={80} onChange={(e) => setHeadline(e.target.value)} /></label>
+        <label>Short line<input value={subline} maxLength={160} onChange={(e) => setSubline(e.target.value)} /></label>
+        <label>Link (optional)<input value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} placeholder="/search?category=places-getaways" /></label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <p className="actions"><button type="button" className="btn btn-primary" disabled={busy || (!file && !wiki.trim())} onClick={add}>{busy ? 'Adding…' : 'Add banner'}</button></p>
+      </article>
+    </section>
+  );
+}
+
 export function Admin() {
   useTitle('Moderation | SaloneX');
   const { user, ready, openSignIn } = useSession();
   const [queue, setQueue] = useState<Queue | null>(null);
   const [ref, setRef] = useState<Reference | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'submissions' | 'claims' | 'reports'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'claims' | 'reports' | 'banners'>('submissions');
   const staff = !!user && user.role !== 'user';
 
   const load = () => get<Queue>('/api/admin/queue').then(setQueue).catch((e: Error) => setError(e.message));
@@ -186,6 +262,7 @@ export function Admin() {
         <button role="tab" aria-selected={tab === 'submissions'} onClick={() => setTab('submissions')}>Suggestions{queue ? ` (${queue.submissions.length})` : ''}</button>
         <button role="tab" aria-selected={tab === 'claims'} onClick={() => setTab('claims')}>Claims{queue ? ` (${queue.claims.length})` : ''}</button>
         <button role="tab" aria-selected={tab === 'reports'} onClick={() => setTab('reports')}>Reports{queue ? ` (${queue.reports.length})` : ''}</button>
+        <button role="tab" aria-selected={tab === 'banners'} onClick={() => setTab('banners')}>Home banners</button>
       </div>
       {error && <Message title="Could not load the queue">{error}</Message>}
       {queue && tab === 'submissions' && (queue.submissions.length
@@ -194,6 +271,7 @@ export function Admin() {
       {queue && tab === 'claims' && (queue.claims.length
         ? queue.claims.map((c) => <ClaimCard key={c.id} c={c} onDone={load} />)
         : <Message title="No claims waiting" />)}
+      {tab === 'banners' && <Banners />}
       {queue && tab === 'reports' && (queue.reports.length
         ? queue.reports.map((r) => <ReportCard key={r.id} r={r} onDone={load} />)
         : <Message title="No open reports" />)}

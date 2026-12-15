@@ -22,12 +22,14 @@ const PUBLIC_UPDATES = `SELECT u.id, u.body, u.media_id, u.published_at, b.name 
   WHERE u.status = 'published' AND b.listing_status = 'published' AND (u.expires_at IS NULL OR u.expires_at > ?)`;
 
 export const home: Handler = async ({ env, now }) => {
-  const [categories, recent, updates] = await env.DB.batch([
+  const [categories, recent, updates, banners] = await env.DB.batch([
     env.DB.prepare('SELECT id, name FROM categories WHERE parent_id IS NULL AND is_active = 1 ORDER BY sort_order'),
     env.DB.prepare(`${CARD} WHERE b.listing_status = 'published' ORDER BY b.updated_at DESC, b.id LIMIT 12`),
     env.DB.prepare(`${PUBLIC_UPDATES} ORDER BY u.published_at DESC LIMIT 8`).bind(now),
+    env.DB.prepare(`SELECT id, media_id AS mediaId, image_url AS imageUrl, headline, subline, link, credit, credit_url AS creditUrl
+      FROM home_banners WHERE is_active = 1 ORDER BY sort_order, created_at LIMIT 12`),
   ]);
-  return json({ categories: categories!.results, recent: recent!.results, updates: updates!.results },
+  return json({ categories: categories!.results, recent: recent!.results, updates: updates!.results, banners: banners!.results },
     200, { 'cache-control': 'public, max-age=60' });
 };
 
