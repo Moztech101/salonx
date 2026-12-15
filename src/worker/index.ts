@@ -5,6 +5,7 @@ import { HttpError, json, type Ctx, type Handler } from './lib/http';
 import { currentUser, readToken } from './lib/session';
 import * as account from './routes/account';
 import * as admin from './routes/admin';
+import * as banners from './routes/banners';
 import * as contribute from './routes/contribute';
 import * as manage from './routes/manage';
 import * as pub from './routes/public';
@@ -48,6 +49,10 @@ const routes: [string, string, Handler][] = [
   ['POST', '/api/admin/businesses/:id/status', admin.setStatus],
   ['POST', '/api/admin/content/:type/:id', admin.moderateContent],
   ['POST', '/api/admin/reindex', admin.reindex],
+  ['GET', '/api/admin/banners', banners.list],
+  ['POST', '/api/admin/banners', banners.add],
+  ['PATCH', '/api/admin/banners/:id', banners.edit],
+  ['DELETE', '/api/admin/banners/:id', banners.remove],
 ];
 
 const compiled = routes.map(([method, path, handler]) => ({

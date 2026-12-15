@@ -229,3 +229,39 @@ test('SQL injection text is treated as plain data', async () => {
   const after = await call('GET', '/api/home');
   assert.equal(after.status, 200); // the businesses table still exists
 });
+
+test('home banners: only moderators edit them, bad pictures and links are refused, order is explicit', async () => {
+  const wiki = 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Freetown_harbour.jpg';
+  const good = { imageUrl: wiki, headline: 'Freetown at dusk', link: '/search?category=food-dining', credit: 'Photo: A. Person, CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Freetown_harbour.jpg' };
+  assert.equal((await call('POST', '/api/admin/banners', { body: good, cookie: fan })).status, 403);
+  assert.equal((await call('POST', '/api/admin/banners', { body: good })).status, 401);
+  // Anything that could run script or load from an unapproved host is refused.
+  assert.equal((await call('POST', '/api/admin/banners', { body: { ...good, imageUrl: 'https://evil.example/x.jpg' }, cookie: mod })).status, 422);
+  assert.equal((await call('POST', '/api/admin/banners', { body: { ...good, link: 'javascript:alert(1)' }, cookie: mod })).status, 422);
+  assert.equal((await call('POST', '/api/admin/banners', { body: { ...good, link: '//evil.example' }, cookie: mod })).status, 422);
+  assert.equal((await call('POST', '/api/admin/banners', { body: { ...good, creditUrl: 'https://evil.example/' }, cookie: mod })).status, 422);
+  assert.equal((await call('POST', '/api/admin/banners', { body: { headline: 'no picture' }, cookie: mod })).status, 422);
+  const a = await call('POST', '/api/admin/banners', { body: good, cookie: mod });
+  const b = await call('POST', '/api/admin/banners', { body: { ...good, headline: 'Lakka beach' }, cookie: mod });
+  assert.equal(a.status, 201); assert.equal(b.status, 201);
+  let home = (await call('GET', '/api/home')).data.banners;
+  assert.deepEqual(home.map((x: any) => x.headline), ['Freetown at dusk', 'Lakka beach']);
+  await call('PATCH', `/api/admin/banners/${b.data.id}`, { body: { move: 'up' }, cookie: mod });
+  await call('PATCH', `/api/admin/banners/${a.data.id}`, { body: { isActive: false }, cookie: mod });
+  home = (await call('GET', '/api/home')).data.banners;
+  assert.deepEqual(home.map((x: any) => x.headline), ['Lakka beach']); // hidden ones are not public
+  assert.equal((await call('DELETE', `/api/admin/banners/${b.data.id}`, { cookie: mod })).status, 200);
+  assert.equal((await call('DELETE', `/api/admin/banners/${b.data.id}`, { cookie: fan })).status, 403);
+});
+
+test('a banner made from an uploaded photo is public once placed, and only the uploader can place it', async () => {
+  const up = await call('POST', '/api/media?purpose=update', { raw: jpeg, cookie: mod });
+  assert.equal(up.status, 201, JSON.stringify(up.data));
+  const id = up.data.mediaId as string;
+  assert.equal((await call('GET', `/media/${id}`)).status, 404); // not public yet
+  assert.equal((await call('POST', '/api/admin/banners', { body: { mediaId: 'med_nope' }, cookie: mod })).status, 400);
+  const other = await signIn('moderator2', 'moderator');
+  assert.equal((await call('POST', '/api/admin/banners', { body: { mediaId: id }, cookie: other })).status, 400);
+  assert.equal((await call('POST', '/api/admin/banners', { body: { mediaId: id, headline: 'Our market' }, cookie: mod })).status, 201);
+  assert.equal((await call('GET', `/media/${id}`)).status, 200);
+});

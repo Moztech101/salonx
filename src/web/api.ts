@@ -6,7 +6,11 @@ export interface Card {
 export interface UpdatePost { id: string; body: string; media_id: string | null; published_at: number; business_name: string; slug: string }
 export interface Category { id: string; parent_id: string | null; name: string }
 export interface Area { id: string; parent_id: string | null; kind: string; name: string }
-export interface HomeData { categories: { id: string; name: string }[]; recent: Card[]; updates: UpdatePost[] }
+export interface Banner {
+  id: string; mediaId: string | null; imageUrl: string | null; headline: string; subline: string; link: string | null;
+  credit: string; creditUrl: string | null; sortOrder?: number; isActive?: number;
+}
+export interface HomeData { categories: { id: string; name: string }[]; recent: Card[]; updates: UpdatePost[]; banners: Banner[] }
 export interface Reference { categories: Category[]; areas: Area[] }
 export interface Location {
   id: string; branch_label: string | null; is_primary: number; area: string; address_text: string | null;
