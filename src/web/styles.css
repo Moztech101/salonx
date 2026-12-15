@@ -328,3 +328,8 @@ textarea { font: inherit; }
 html, body { overflow-x: clip; }
 .sheet-links a { text-decoration: none; color: var(--ink); }
 .sheet-links .menu-out { color: #9a2b1b; }
+
+/* Moderation tabs scroll sideways on a phone instead of running off the screen. */
+.tabs { overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; white-space: nowrap; }
