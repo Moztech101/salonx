@@ -1,6 +1,7 @@
 // Moderator screen. Hiding it from other people is only a courtesy: the server checks the role on every action.
 import { useEffect, useState } from 'react';
 import { get, send, sendBytes, getReference, type Banner, type Reference } from '../api';
+import { PhotoManager } from '../components/PhotoManager';
 import { prepare } from '../images';
 import { mediaUrl } from '../format';
 import { Message } from '../components/Cards';
@@ -193,6 +194,25 @@ function BannerRow({ b, first, last, onDone }: { b: Banner; first: boolean; last
   );
 }
 
+function ListingPhotos() {
+  const [q, setQ] = useState(''); const [hits, setHits] = useState<{ id: string; name: string; area: string | null }[]>([]);
+  const [pick, setPick] = useState<{ id: string; name: string } | null>(null); const [error, setError] = useState('');
+  const find = async (e: React.FormEvent) => {
+    e.preventDefault(); setError('');
+    try { setHits((await get<{ items: { id: string; name: string; area: string | null }[] }>(`/api/search?q=${encodeURIComponent(q)}`)).items); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Search failed'); }
+  };
+  return (
+    <section>
+      <p className="muted">Find a listing, then add, reorder or remove its photos and choose the cover. Changes show straight away.</p>
+      <form onSubmit={find} className="actions"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by business name" aria-label="Search by business name" /><button className="btn btn-primary" type="submit" disabled={q.trim().length < 2}>Find</button></form>
+      {error && <p role="alert" className="error">{error}</p>}
+      {!pick && hits.map((h) => <p key={h.id}><button type="button" className="btn" onClick={() => setPick({ id: h.id, name: h.name })}>{h.name}{h.area ? ` · ${h.area}` : ''}</button></p>)}
+      {pick && (<article className="queue-item"><h3>{pick.name} <button type="button" className="btn" onClick={() => setPick(null)}>Choose another</button></h3><PhotoManager businessId={pick.id} /></article>)}
+    </section>
+  );
+}
+
 function Banners() {
   const [rows, setRows] = useState<Banner[] | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -245,7 +265,7 @@ export function Admin() {
   const [queue, setQueue] = useState<Queue | null>(null);
   const [ref, setRef] = useState<Reference | null>(null);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'submissions' | 'claims' | 'reports' | 'banners'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'claims' | 'reports' | 'banners' | 'photos'>('submissions');
   const staff = !!user && user.role !== 'user';
 
   const load = () => get<Queue>('/api/admin/queue').then(setQueue).catch((e: Error) => setError(e.message));
@@ -263,6 +283,7 @@ export function Admin() {
         <button role="tab" aria-selected={tab === 'claims'} onClick={() => setTab('claims')}>Claims{queue ? ` (${queue.claims.length})` : ''}</button>
         <button role="tab" aria-selected={tab === 'reports'} onClick={() => setTab('reports')}>Reports{queue ? ` (${queue.reports.length})` : ''}</button>
         <button role="tab" aria-selected={tab === 'banners'} onClick={() => setTab('banners')}>Home banners</button>
+        <button role="tab" aria-selected={tab === 'photos'} onClick={() => setTab('photos')}>Listing photos</button>
       </div>
       {error && <Message title="Could not load the queue">{error}</Message>}
       {queue && tab === 'submissions' && (queue.submissions.length
@@ -272,6 +293,7 @@ export function Admin() {
         ? queue.claims.map((c) => <ClaimCard key={c.id} c={c} onDone={load} />)
         : <Message title="No claims waiting" />)}
       {tab === 'banners' && <Banners />}
+      {tab === 'photos' && <ListingPhotos />}
       {queue && tab === 'reports' && (queue.reports.length
         ? queue.reports.map((r) => <ReportCard key={r.id} r={r} onDone={load} />)
         : <Message title="No open reports" />)}

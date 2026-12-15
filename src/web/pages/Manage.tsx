@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiError, get, send, sendBytes, type Listing } from '../api';
 import { Message } from '../components/Cards';
+import { PhotoManager } from '../components/PhotoManager';
 import { useTitle } from '../hooks';
 import { DAY_NAMES, minutesToTime } from '../format';
 import { MAIN, prepare, THUMB } from '../images';
@@ -102,14 +103,7 @@ function Editor({ biz, onChanged }: { biz: Mine; onChanged: () => void }) {
         }, 'Posted.')}>{busy === 'post' ? 'Posting…' : 'Post'}</button></p>
       </section>
 
-      <section>
-        <h3>Add a photo</h3>
-        <p className="small muted">Bright daylight, held sideways, shows your best work. Photos from verified owners appear straight away.</p>
-        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!busy} onChange={(e) => {
-          const file = e.target.files?.[0]; e.target.value = ''; if (!file) return;
-          void run('photo', async () => { const id = await uploadPhoto(file, 'listing'); await send('POST', `/api/manage/businesses/${biz.id}/photos`, { mediaId: id }); }, 'Photo added.');
-        }} />
-      </section>
+      <PhotoManager businessId={biz.id} />
 
       <div aria-live="polite">{error && <p className="error" role="alert">{error}</p>}{note && <p className="ok">{note}</p>}</div>
     </div>

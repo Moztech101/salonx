@@ -60,21 +60,96 @@ export const presence: Handler = async (c) => {
   return json({ ok: true });
 };
 
+/** Owners edit their own listing's photos; moderators can edit any listing's (so they can fill in imported ones). */
+async function photoEditor(c: Parameters<Handler>[0], businessId: string) {
+  const u = requireUser(c);
+  if (u.role === 'moderator' || u.role === 'admin') {
+    if (!(await c.env.DB.prepare(`SELECT 1 FROM businesses WHERE id = ? AND listing_status IN ('published','hidden')`).bind(businessId).first())) {
+      throw new HttpError(404, 'Listing not found');
+    }
+    return u;
+  }
+  return requireManager(c, businessId);
+}
+const MAX_LISTING_PHOTOS = 24;
+
+export const listPhotos: Handler = async (c) => {
+  const id = c.params.id!;
+  await photoEditor(c, id);
+  const r = await c.env.DB.prepare(
+    `SELECT bm.media_id AS id, bm.is_cover AS isCover, m.moderation_state AS state FROM business_media bm JOIN media m ON m.id = bm.media_id
+     WHERE bm.business_id = ? AND m.deleted_at IS NULL ORDER BY bm.is_cover DESC, bm.sort_order, bm.media_id`).bind(id).all();
+  return json({ photos: r.results });
+};
+
 export const addPhoto: Handler = async (c) => {
   const id = c.params.id!;
-  const u = await requireManager(c, id);
+  const u = await photoEditor(c, id);
   const { mediaId } = await readBody(c.request, z.object({ mediaId: z.string().max(60) }));
   const db = c.env.DB;
-  if (!(await db.prepare(`SELECT 1 FROM media WHERE id = ? AND owner_user_id = ? AND purpose = 'listing' AND moderation_state <> 'rejected'`).bind(mediaId, u.id).first())) {
+  if (!(await db.prepare(`SELECT 1 FROM media WHERE id = ? AND owner_user_id = ? AND purpose = 'listing' AND moderation_state <> 'rejected' AND deleted_at IS NULL`).bind(mediaId, u.id).first())) {
     throw new HttpError(422, 'Upload the photo first');
   }
+  const have = await db.prepare(`SELECT COUNT(*) AS n FROM business_media bm JOIN media m ON m.id = bm.media_id WHERE bm.business_id = ? AND m.deleted_at IS NULL`).bind(id).first<{ n: number }>();
+  if ((have?.n ?? 0) >= MAX_LISTING_PHOTOS) throw new HttpError(422, `A listing can have up to ${MAX_LISTING_PHOTOS} photos. Remove one first.`);
   await db.batch([
     db.prepare(`UPDATE media SET moderation_state = 'approved' WHERE id = ?`).bind(mediaId),
-    db.prepare('INSERT OR IGNORE INTO business_media (business_id, media_id) VALUES (?,?)').bind(id, mediaId),
+    // New photos go to the end; the first photo a listing ever gets becomes its cover.
+    db.prepare(`INSERT OR IGNORE INTO business_media (business_id, media_id, sort_order, is_cover)
+      SELECT ?1, ?2, COALESCE((SELECT MAX(sort_order) + 1 FROM business_media WHERE business_id = ?1), 0),
+             NOT EXISTS (SELECT 1 FROM business_media bm JOIN media m ON m.id = bm.media_id WHERE bm.business_id = ?1 AND bm.is_cover = 1 AND m.deleted_at IS NULL)`).bind(id, mediaId),
     db.prepare('UPDATE businesses SET updated_at = ? WHERE id = ?').bind(c.now, id),
     audit(c.env, u.id, 'business.photo_added', 'business', id, { mediaId }),
   ]);
   return json({ ok: true }, 201);
+};
+
+async function attached(c: Parameters<Handler>[0], businessId: string, mediaId: string) {
+  if (!(await c.env.DB.prepare('SELECT 1 FROM business_media WHERE business_id = ? AND media_id = ?').bind(businessId, mediaId).first())) {
+    throw new HttpError(404, 'That photo is not on this listing');
+  }
+}
+
+export const setCover: Handler = async (c) => {
+  const id = c.params.id!, mediaId = c.params.mediaId!;
+  const u = await photoEditor(c, id);
+  await attached(c, id, mediaId);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE business_media SET is_cover = 0 WHERE business_id = ?').bind(id),
+    c.env.DB.prepare('UPDATE business_media SET is_cover = 1 WHERE business_id = ? AND media_id = ?').bind(id, mediaId),
+    c.env.DB.prepare('UPDATE businesses SET updated_at = ? WHERE id = ?').bind(c.now, id),
+    audit(c.env, u.id, 'business.photo_cover', 'business', id, { mediaId }),
+  ]);
+  return json({ ok: true });
+};
+
+export const orderPhotos: Handler = async (c) => {
+  const id = c.params.id!;
+  const u = await photoEditor(c, id);
+  const { order } = await readBody(c.request, z.object({ order: z.array(z.string().max(60)).min(1).max(MAX_LISTING_PHOTOS) }));
+  await c.env.DB.batch([
+    ...order.map((mediaId, i) => c.env.DB.prepare('UPDATE business_media SET sort_order = ? WHERE business_id = ? AND media_id = ?').bind(i, id, mediaId)),
+    audit(c.env, u.id, 'business.photo_order', 'business', id, { count: order.length }),
+  ]);
+  return json({ ok: true });
+};
+
+export const removePhoto: Handler = async (c) => {
+  const id = c.params.id!, mediaId = c.params.mediaId!;
+  const u = await photoEditor(c, id);
+  await attached(c, id, mediaId);
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM business_media WHERE business_id = ? AND media_id = ?').bind(id, mediaId),
+    c.env.DB.prepare(`UPDATE media SET deleted_at = ? WHERE id = ? AND purpose = 'listing'`).bind(c.now, mediaId),
+    // If the cover went, the next photo in order takes its place.
+    c.env.DB.prepare(`UPDATE business_media SET is_cover = 1 WHERE business_id = ?1
+      AND media_id = (SELECT bm.media_id FROM business_media bm JOIN media m ON m.id = bm.media_id
+                      WHERE bm.business_id = ?1 AND m.deleted_at IS NULL ORDER BY bm.sort_order, bm.media_id LIMIT 1)
+      AND NOT EXISTS (SELECT 1 FROM business_media WHERE business_id = ?1 AND is_cover = 1)`).bind(id),
+    c.env.DB.prepare('UPDATE businesses SET updated_at = ? WHERE id = ?').bind(c.now, id),
+    audit(c.env, u.id, 'business.photo_removed', 'business', id, { mediaId }),
+  ]);
+  return json({ ok: true });
 };
 
 export const postUpdate: Handler = async (c) => {
