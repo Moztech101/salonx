@@ -125,6 +125,47 @@ test('Journey D: only an approved claim grants management', async () => {
   assert.equal((await call('GET', '/api/search?q=ginger')).data.items.length, 1, 'search re-indexed');
 });
 
+test('listing photos: owners and moderators can add, choose the cover, reorder and remove; others cannot', async () => {
+  const base = `/api/manage/businesses/${businessId}/photos`;
+  const upload = async (cookie: string) => (await call('POST', '/api/media?purpose=listing', { raw: jpeg, cookie })).data.mediaId as string;
+  const first = await call('GET', base, { cookie: owner }); assert.equal(first.status, 200, JSON.stringify(first.data));
+  const before = first.data.photos.length;
+  assert.equal((await call('GET', base, { cookie: fan })).status, 403);
+  assert.equal((await call('GET', base)).status, 401);
+  const a = await upload(owner), b = await upload(mod);
+  assert.equal((await call('POST', base, { body: { mediaId: a }, cookie: owner })).status, 201);
+  assert.equal((await call('POST', base, { body: { mediaId: b }, cookie: mod })).status, 201); // a moderator may fill in any listing
+  const stray = await upload(fan);
+  assert.equal((await call('POST', base, { body: { mediaId: stray }, cookie: fan })).status, 403);
+  let list = (await call('GET', base, { cookie: owner })).data.photos;
+  assert.equal(list.length, before + 2);
+  assert.equal(list.filter((p: any) => p.isCover).length, 1);
+  assert.equal(list[list.length - 1].id, b); // new photos go last
+  // choose a new cover: still exactly one, and it leads the list
+  assert.equal((await call('POST', `${base}/${b}/cover`, { cookie: owner })).status, 200);
+  list = (await call('GET', base, { cookie: owner })).data.photos;
+  assert.equal(list[0].id, b); assert.equal(list.filter((p: any) => p.isCover).length, 1);
+  // a photo of another listing cannot be touched through this one
+  assert.equal((await call('POST', `${base}/med_not_here/cover`, { cookie: owner })).status, 404);
+  assert.equal((await call('DELETE', `${base}/${a}`, { cookie: fan })).status, 403);
+  // reorder, then remove the cover: the next photo takes over
+  const ids = list.map((p: any) => p.id).reverse();
+  assert.equal((await call('PUT', `${base}/order`, { body: { order: ids }, cookie: owner })).status, 200);
+  assert.equal((await call('DELETE', `${base}/${b}`, { cookie: owner })).status, 200);
+  list = (await call('GET', base, { cookie: owner })).data.photos;
+  assert.equal(list.length, before + 1); assert.equal(list.filter((p: any) => p.isCover).length, 1);
+  assert.ok(!list.some((p: any) => p.id === b));
+  assert.equal((await call('GET', `/media/${b}/thumb`)).status, 404); // removed means gone for visitors
+  // Tidy up so later tests that count stored files are not disturbed by this one.
+  for (const id of [a, b, stray]) {
+    const m = t.DB.raw.prepare('SELECT storage_key, thumb_key FROM media WHERE id = ?').get(id) as any;
+    if (m) { t.files.delete(m.storage_key); if (m.thumb_key) t.files.delete(m.thumb_key); }
+    t.DB.raw.prepare('DELETE FROM business_media WHERE media_id = ?').run(id);
+    t.DB.raw.prepare('DELETE FROM media WHERE id = ?').run(id);
+  }
+  t.DB.raw.prepare('UPDATE business_media SET is_cover = 1 WHERE business_id = ? AND media_id = ?').run(businessId, photoId);
+});
+
 test('Journey E: an update reaches the profile, home and followers; moderators can remove it', async () => {
   const post = await call('POST', `/api/manage/businesses/${businessId}/updates`, { cookie: owner, body: { body: 'Today: groundnut soup.' } });
   assert.equal(post.status, 201, JSON.stringify(post.data));
